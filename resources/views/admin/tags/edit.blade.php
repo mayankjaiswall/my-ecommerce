@@ -94,7 +94,7 @@
             </form>
 
             <form method="POST" action="{{ route('admin.tags.destroy', $tag) }}"
-                onsubmit="return confirm('Delete {{ $tag->name }}? This cannot be undone.');">
+                data-confirm="Delete {{ $tag->name }}? This cannot be undone.">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="admin-btn admin-btn--danger">Delete Tag</button>

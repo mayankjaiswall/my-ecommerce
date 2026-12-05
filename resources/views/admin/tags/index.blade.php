@@ -3,6 +3,12 @@
 @section('page-title', 'Tags')
 @section('page-subtitle', 'Manage the attribute filters shown under each category on the shop page')
 
+@section('page-actions')
+    <a href="{{ route('admin.tags.create') }}" class="admin-btn admin-btn--primary">
+        <x-admin.icon name="plus" :size="16" /> Add tag
+    </a>
+@endsection
+
 @section('content')
 
     @if (session('status') === 'tag-created')
@@ -34,10 +40,6 @@
 
             <button type="button" id="tagsClearFilters" class="admin-table-action">Clear</button>
         </div>
-
-        <a href="{{ route('admin.tags.create') }}" class="admin-btn admin-btn--primary admin-btn--sm">
-            + Add Tag
-        </a>
     </div>
 
     <div class="admin-table-wrap">
@@ -70,24 +72,10 @@
                         </td>
                         <td data-order="{{ $tag->created_at->timestamp }}">{{ $tag->created_at->format('M d, Y') }}</td>
                         <td>
-                            <div class="admin-table-actions">
-                                <a href="{{ route('admin.tags.edit', $tag) }}" class="admin-table-btn">Edit</a>
-
-                                <form method="POST" action="{{ route('admin.tags.toggle-status', $tag) }}" class="admin-table-action-form">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="admin-table-btn">
-                                        {{ $tag->is_active ? 'Deactivate' : 'Activate' }}
-                                    </button>
-                                </form>
-
-                                <form method="POST" action="{{ route('admin.tags.destroy', $tag) }}" class="admin-table-action-form"
-                                    onsubmit="return confirm('Delete {{ $tag->name }}? This cannot be undone.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="admin-table-btn admin-table-btn--danger">Delete</button>
-                                </form>
-                            </div>
+                            <x-admin.row-actions :name="$tag->name" :active="$tag->is_active"
+                                :edit="route('admin.tags.edit', $tag)"
+                                :toggle="route('admin.tags.toggle-status', $tag)"
+                                :delete="route('admin.tags.destroy', $tag)" />
                         </td>
                     </tr>
                 @endforeach

@@ -99,7 +99,7 @@
                 </form>
 
                 <form method="POST" action="{{ route('admin.users.destroy', $user) }}"
-                    onsubmit="return confirm('Delete {{ $user->name }}? This cannot be undone.');">
+                    data-confirm="Delete {{ $user->name }}? This cannot be undone.">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="admin-btn admin-btn--danger">Delete Account</button>

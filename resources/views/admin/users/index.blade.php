@@ -83,26 +83,11 @@
                         </td>
                         <td data-order="{{ $user->created_at->timestamp }}">{{ $user->created_at->format('M d, Y') }}</td>
                         <td>
-                            <div class="admin-table-actions">
-                                <a href="{{ route('admin.users.edit', $user) }}" class="admin-table-btn">Edit</a>
-
-                                @if ($user->id !== auth()->id())
-                                    <form method="POST" action="{{ route('admin.users.toggle-status', $user) }}" class="admin-table-action-form">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="admin-table-btn">
-                                            {{ $user->is_active ? 'Deactivate' : 'Activate' }}
-                                        </button>
-                                    </form>
-
-                                    <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="admin-table-action-form"
-                                        onsubmit="return confirm('Delete {{ $user->name }}? This cannot be undone.');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="admin-table-btn admin-table-btn--danger">Delete</button>
-                                    </form>
-                                @endif
-                            </div>
+                            <x-admin.row-actions :name="$user->name" :active="$user->is_active"
+                                :edit="route('admin.users.edit', $user)"
+                                :toggle="route('admin.users.toggle-status', $user)"
+                                :delete="route('admin.users.destroy', $user)"
+                                :edit-only="$user->id === auth()->id()" />
                         </td>
                     </tr>
                 @endforeach
