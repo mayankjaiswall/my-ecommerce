@@ -1,135 +1,296 @@
 @extends('layouts.admin')
 
 @section('page-title', 'Dashboard')
-@section('page-subtitle', 'Welcome back, ' . explode(' ', auth()->user()->name)[0] . '. Here is what is happening today.')
+@section('page-subtitle', 'Welcome back, ' . explode(' ', auth()->user()->name)[0] . '. Here is how your store looks today.')
+
+@section('page-actions')
+    <a href="{{ route('admin.categories.create') }}" class="admin-btn admin-btn--outline">
+        <x-admin.icon name="folder" :size="16" /> New category
+    </a>
+    <a href="{{ route('admin.products.create') }}" class="admin-btn admin-btn--primary">
+        <x-admin.icon name="plus" :size="16" /> Add product
+    </a>
+@endsection
 
 @section('content')
 
     <div class="admin-stats-grid">
-        <div class="admin-stat-card">
+        <a href="{{ route('admin.products.index') }}" class="admin-stat-card">
             <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon" style="background: #1f1f1f;">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M13.333 17.5v-1.667a3.333 3.333 0 0 0-3.333-3.333H4.167a3.333 3.333 0 0 0-3.334 3.333V17.5M9.167 9.167a3.333 3.333 0 1 0 0-6.667 3.333 3.333 0 0 0 0 6.667ZM17.5 17.5v-1.667a3.333 3.333 0 0 0-2.5-3.226M11.667 2.559a3.333 3.333 0 0 1 0 6.455" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
+                <span class="admin-stat-card__label">Total products</span>
+                <span class="admin-stat-card__icon"><x-admin.icon name="box" :size="20" /></span>
             </div>
-            <div class="admin-stat-card__value">{{ number_format($totalUsers) }}</div>
-            <div class="admin-stat-card__label">Total Users</div>
-        </div>
+            <div class="admin-stat-card__value">{{ number_format($totalProducts) }}</div>
+            <div class="admin-stat-card__meta"><strong>{{ number_format($activeProducts) }}</strong> active on the storefront</div>
+        </a>
 
         <div class="admin-stat-card">
             <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon" style="background: #c32929;">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10 1.667 3.75 4.167v4.958c0 3.158 2.667 6.117 6.25 7.208 3.583-1.091 6.25-4.05 6.25-7.208V4.167L10 1.667Z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
-                        <path d="m7.417 9.833 1.75 1.75 3.583-4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
+                <span class="admin-stat-card__label">Inventory value</span>
+                <span class="admin-stat-card__icon admin-stat-card__icon--success"><x-admin.icon name="dollar" :size="20" /></span>
             </div>
-            <div class="admin-stat-card__value">{{ number_format($totalAdmins) }}</div>
-            <div class="admin-stat-card__label">Admin Accounts</div>
+            <div class="admin-stat-card__value">${{ number_format($inventoryValue, 2) }}</div>
+            <div class="admin-stat-card__meta"><strong>{{ number_format($unitsInStock) }}</strong> units in stock, at selling price</div>
         </div>
 
-        <div class="admin-stat-card">
+        <a href="{{ route('admin.products.index', ['stock' => 'attention']) }}" class="admin-stat-card">
             <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon" style="background: #b9a16b;">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M13.333 17.5H2.5v-1.667A3.333 3.333 0 0 1 5.833 12.5h4.167a3.333 3.333 0 0 1 3.333 3.333V17.5ZM7.917 9.167a3.333 3.333 0 1 0 0-6.667 3.333 3.333 0 0 0 0 6.667ZM15 12.5c1.933 0 3.5 1.567 3.5 3.5v1.5h-2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
+                <span class="admin-stat-card__label">Needs restocking</span>
+                <span class="admin-stat-card__icon admin-stat-card__icon--warning"><x-admin.icon name="alert" :size="20" /></span>
+            </div>
+            <div class="admin-stat-card__value">{{ number_format($lowStock + $outOfStock) }}</div>
+            <div class="admin-stat-card__meta"><strong>{{ number_format($outOfStock) }}</strong> completely out of stock</div>
+        </a>
+
+        <a href="{{ route('admin.users.index') }}" class="admin-stat-card">
+            <div class="admin-stat-card__top">
+                <span class="admin-stat-card__label">Customers</span>
+                <span class="admin-stat-card__icon admin-stat-card__icon--info"><x-admin.icon name="users" :size="20" /></span>
             </div>
             <div class="admin-stat-card__value">{{ number_format($totalCustomers) }}</div>
-            <div class="admin-stat-card__label">Customer Accounts</div>
-        </div>
-
-        <div class="admin-stat-card">
-            <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon" style="background: #767676;">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M6.667 1.667V5M13.333 1.667V5M2.917 8.333h14.166M4.167 3.333h11.666c.92 0 1.667.747 1.667 1.667v10.833a1.667 1.667 0 0 1-1.667 1.667H4.167A1.667 1.667 0 0 1 2.5 15.833V5c0-.92.746-1.667 1.667-1.667Z" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-            </div>
-            <div class="admin-stat-card__value">{{ number_format($newThisMonth) }}</div>
-            <div class="admin-stat-card__label">New This Month</div>
-        </div>
+            <div class="admin-stat-card__meta"><strong>{{ number_format($totalAdmins) }}</strong> admin {{ \Illuminate\Support\Str::plural('account', $totalAdmins) }}</div>
+        </a>
     </div>
 
     <div class="admin-panels-grid">
-        <div class="admin-panel">
+        <section class="admin-panel">
             <div class="admin-panel__header">
                 <div>
-                    <h3 class="admin-panel__title">User Growth</h3>
-                    <p class="admin-panel__subtitle">New registrations over the last 6 months</p>
+                    <h2 class="admin-panel__title">New registrations</h2>
+                    <p class="admin-panel__subtitle">Accounts created over the last 6 months · {{ number_format($newUsersThisMonth) }} this month</p>
                 </div>
             </div>
             <div class="admin-chart-wrap">
-                <canvas id="growthChart"></canvas>
+                <canvas id="growthChart" role="img" aria-label="Line chart of new registrations per month"></canvas>
             </div>
-        </div>
+            <table class="admin-sr-only">
+                <caption>New registrations per month</caption>
+                <tr><th>Month</th><th>Registrations</th></tr>
+                @foreach ($trendLabels as $index => $label)
+                    <tr><td>{{ $label }}</td><td>{{ $trendData[$index] }}</td></tr>
+                @endforeach
+            </table>
+        </section>
 
-        <div class="admin-panel">
+        <section class="admin-panel">
             <div class="admin-panel__header">
                 <div>
-                    <h3 class="admin-panel__title">Role Distribution</h3>
-                    <p class="admin-panel__subtitle">Accounts by assigned role</p>
+                    <h2 class="admin-panel__title">Inventory health</h2>
+                    <p class="admin-panel__subtitle">Products by stock level</p>
                 </div>
             </div>
-            <div class="admin-chart-wrap admin-chart-wrap--donut">
-                <canvas id="roleChart"></canvas>
+
+            <div class="admin-hero">
+                <span class="admin-hero__value">{{ $totalProducts ? round($inStock / $totalProducts * 100) . '%' : '0' }}</span>
+                <span class="admin-hero__label">{{ $totalProducts ? 'well stocked' : 'products yet' }}</span>
             </div>
-            <div class="admin-legend">
-                @foreach ($roleBreakdown as $index => $role)
-                    <div class="admin-legend__item">
-                        <span class="admin-legend__dot" style="background: {{ ['#1f1f1f', '#c32929', '#b9a16b', '#767676'][$index % 4] }};"></span>
-                        <span>{{ \Illuminate\Support\Str::title(str_replace('_', ' ', $role->name)) }}</span>
-                        <span class="admin-legend__value">{{ $role->users_count }}</span>
-                    </div>
+
+            @php
+                $stockLevels = [
+                    ['key' => 'in_stock', 'label' => 'In stock', 'tone' => 'good', 'count' => $inStock],
+                    ['key' => 'low_stock', 'label' => 'Low stock', 'tone' => 'warning', 'count' => $lowStock],
+                    ['key' => 'out_of_stock', 'label' => 'Out of stock', 'tone' => 'critical', 'count' => $outOfStock],
+                ];
+            @endphp
+
+            <div class="admin-meter" aria-hidden="true">
+                @foreach ($stockLevels as $level)
+                    @if ($level['count'])
+                        <span class="admin-meter__segment admin-meter__segment--{{ $level['tone'] }}" style="flex: {{ $level['count'] }};"
+                            title="{{ $level['label'] }}: {{ $level['count'] }}"></span>
+                    @endif
                 @endforeach
             </div>
-        </div>
+
+            <div class="admin-legend">
+                @foreach ($stockLevels as $level)
+                    <a href="{{ route('admin.products.index', ['stock' => $level['key']]) }}" class="admin-legend__item">
+                        <span class="admin-legend__dot admin-legend__dot--{{ $level['tone'] }}"></span>
+                        <span>{{ $level['label'] }}</span>
+                        <span class="admin-legend__value">{{ number_format($level['count']) }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
     </div>
 
-    <div class="admin-table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>User</th>
-                    <th>Role</th>
-                    <th>Joined</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($recentUsers as $recentUser)
-                    <tr>
-                        <td>
-                            <div class="admin-table-user">
-                                <span class="admin-avatar">
-                                    {{ strtoupper(substr($recentUser->name, 0, 1)) }}
-                                </span>
-                                <div>
-                                    <div class="admin-table-user__name">{{ $recentUser->name }}</div>
-                                    <div class="admin-table-user__email">{{ $recentUser->email }}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            @if ($recentUser->role && $recentUser->role->name === 'admin')
-                                <span class="admin-badge admin-badge--admin">Admin</span>
-                            @else
-                                <span class="admin-badge admin-badge--user">Customer</span>
-                            @endif
-                        </td>
-                        <td>{{ $recentUser->created_at->diffForHumans() }}</td>
-                    </tr>
+    <div class="admin-panels-grid">
+        <section class="admin-panel admin-panel--flush">
+            <div class="admin-panel__header">
+                <div>
+                    <h2 class="admin-panel__title">Restock queue</h2>
+                    <p class="admin-panel__subtitle">Lowest stock first</p>
+                </div>
+                <a href="{{ route('admin.products.index', ['stock' => 'attention']) }}" class="admin-panel__link">View all <x-admin.icon name="arrow-right" :size="14" /></a>
+            </div>
+
+            @if ($restockProducts->isEmpty())
+                <div class="admin-empty">
+                    <span class="admin-empty__icon"><x-admin.icon name="check" :size="20" /></span>
+                    <p class="admin-empty__title">Nothing to restock</p>
+                    <p>Products at or below their low stock threshold will show up here.</p>
+                </div>
+            @else
+                <div class="admin-table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Product</th><th>Stock</th><th>Status</th><th><span class="admin-sr-only">Actions</span></th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($restockProducts as $product)
+                                <tr>
+                                    <td>
+                                        <div class="admin-table-product">
+                                            <span class="admin-avatar admin-avatar--square">
+                                                @if ($product->image_url)
+                                                    <img src="{{ $product->image_url }}" alt="">
+                                                @else
+                                                    {{ strtoupper(substr($product->name, 0, 1)) }}
+                                                @endif
+                                            </span>
+                                            <div>
+                                                <div class="admin-table-product__name">{{ $product->name }}</div>
+                                                <div class="admin-table-product__sku">{{ $product->sku }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="admin-num">{{ $product->stock_quantity }} / {{ $product->low_stock_threshold }} min</td>
+                                    <td>
+                                        @if ($product->stock_status === 'out_of_stock')
+                                            <span class="admin-badge admin-badge--danger">Out of stock</span>
+                                        @else
+                                            <span class="admin-badge admin-badge--warning">Low stock</span>
+                                        @endif
+                                    </td>
+                                    <td><a href="{{ route('admin.products.edit', $product) }}" class="admin-btn admin-btn--outline admin-btn--sm">Restock</a></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
+
+        <section class="admin-panel">
+            <div class="admin-panel__header">
+                <div>
+                    <h2 class="admin-panel__title">Products by category</h2>
+                    <p class="admin-panel__subtitle">{{ number_format($totalCategories) }} {{ \Illuminate\Support\Str::plural('category', $totalCategories) }} · {{ number_format($totalTags) }} {{ \Illuminate\Support\Str::plural('tag', $totalTags) }}</p>
+                </div>
+                <a href="{{ route('admin.categories.index') }}" class="admin-panel__link">Manage <x-admin.icon name="arrow-right" :size="14" /></a>
+            </div>
+
+            @php $largestCategory = max(1, (int) $topCategories->max('products_count')); @endphp
+
+            <div class="admin-bars">
+                @forelse ($topCategories as $category)
+                    <div title="{{ $category->category_name }}: {{ $category->products_count }} {{ \Illuminate\Support\Str::plural('product', $category->products_count) }}">
+                        <div class="admin-bar__head">
+                            <span class="admin-bar__name">{{ $category->category_name }}</span>
+                            <span class="admin-bar__value">{{ number_format($category->products_count) }}</span>
+                        </div>
+                        <div class="admin-bar__track">
+                            <div class="admin-bar__fill" style="width: {{ $category->products_count / $largestCategory * 100 }}%;"></div>
+                        </div>
+                    </div>
                 @empty
-                    <tr>
-                        <td colspan="3">No users yet.</td>
-                    </tr>
+                    <div class="admin-empty">No categories yet.</div>
                 @endforelse
-            </tbody>
-        </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="admin-panels-grid">
+        <section class="admin-panel admin-panel--flush">
+            <div class="admin-panel__header">
+                <div>
+                    <h2 class="admin-panel__title">Recently added products</h2>
+                    <p class="admin-panel__subtitle">The latest additions to your catalog</p>
+                </div>
+                <a href="{{ route('admin.products.index') }}" class="admin-panel__link">All products <x-admin.icon name="arrow-right" :size="14" /></a>
+            </div>
+
+            @if ($recentProducts->isEmpty())
+                <div class="admin-empty">
+                    <span class="admin-empty__icon"><x-admin.icon name="box" :size="20" /></span>
+                    <p class="admin-empty__title">Your catalog is empty</p>
+                    <p>Add your first product to start selling.</p>
+                    <a href="{{ route('admin.products.create') }}" class="admin-btn admin-btn--primary admin-btn--sm">Add product</a>
+                </div>
+            @else
+                <div class="admin-table-scroll">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Product</th><th>Category</th><th>Price</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($recentProducts as $product)
+                                <tr>
+                                    <td>
+                                        <div class="admin-table-product">
+                                            <span class="admin-avatar admin-avatar--square">
+                                                @if ($product->image_url)
+                                                    <img src="{{ $product->image_url }}" alt="">
+                                                @else
+                                                    {{ strtoupper(substr($product->name, 0, 1)) }}
+                                                @endif
+                                            </span>
+                                            <div>
+                                                <a href="{{ route('admin.products.edit', $product) }}" class="admin-table-product__name">{{ $product->name }}</a>
+                                                <div class="admin-table-product__sku">{{ $product->sku }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ $product->category->category_name ?? '—' }}</td>
+                                    <td class="admin-num">${{ number_format($product->price, 2) }}</td>
+                                    <td>
+                                        <span class="admin-badge admin-badge--{{ $product->is_active ? 'active' : 'inactive' }}">{{ $product->is_active ? 'Active' : 'Inactive' }}</span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
+
+        <section class="admin-panel admin-panel--flush">
+            <div class="admin-panel__header">
+                <div>
+                    <h2 class="admin-panel__title">Newest users</h2>
+                    <p class="admin-panel__subtitle">{{ number_format($totalUsers) }} total</p>
+                </div>
+                <a href="{{ route('admin.users.index') }}" class="admin-panel__link">All users <x-admin.icon name="arrow-right" :size="14" /></a>
+            </div>
+
+            <div class="admin-table-scroll">
+                <table class="admin-table">
+                    <tbody>
+                        @forelse ($recentUsers as $recentUser)
+                            <tr>
+                                <td>
+                                    <div class="admin-table-user">
+                                        <span class="admin-avatar">
+                                            @if ($recentUser->avatar_url)
+                                                <img src="{{ $recentUser->avatar_url }}" alt="">
+                                            @else
+                                                {{ strtoupper(substr($recentUser->name, 0, 1)) }}
+                                            @endif
+                                        </span>
+                                        <div>
+                                            <div class="admin-table-user__name">{{ $recentUser->name }}</div>
+                                            <div class="admin-table-user__email">{{ $recentUser->isAdmin() ? 'Admin' : 'Customer' }} · {{ $recentUser->created_at?->diffForHumans() }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td>No users yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
     </div>
 
 @endsection
@@ -137,53 +298,56 @@
 @push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
     <script>
-        var growthCtx = document.getElementById('growthChart');
-        new Chart(growthCtx, {
-            type: 'line',
-            data: {
-                labels: @json($trendLabels),
-                datasets: [{
-                    label: 'New Users',
-                    data: @json($trendData),
-                    borderColor: '#c32929',
-                    backgroundColor: 'rgba(195, 41, 41, 0.08)',
-                    borderWidth: 2.5,
-                    tension: 0.4,
-                    fill: true,
-                    pointRadius: 4,
-                    pointBackgroundColor: '#c32929',
-                    pointBorderColor: '#fff',
-                    pointBorderWidth: 2,
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: { legend: { display: false } },
-                scales: {
-                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#ece7df' } },
-                    x: { grid: { display: false } }
-                }
+        (function () {
+            if (!window.Chart) {
+                return;
             }
-        });
 
-        var roleCtx = document.getElementById('roleChart');
-        new Chart(roleCtx, {
-            type: 'doughnut',
-            data: {
-                labels: @json($roleBreakdown->pluck('name')),
-                datasets: [{
-                    data: @json($roleBreakdown->pluck('users_count')),
-                    backgroundColor: ['#1f1f1f', '#c32929', '#b9a16b', '#767676'],
-                    borderWidth: 0,
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '72%',
-                plugins: { legend: { display: false } }
+            function token(name) {
+                return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
             }
-        });
+
+            var chart = new Chart(document.getElementById('growthChart'), {
+                type: 'line',
+                data: {
+                    labels: @json($trendLabels),
+                    datasets: [{
+                        label: 'New accounts',
+                        data: @json($trendData),
+                        borderWidth: 2,
+                        cubicInterpolationMode: 'monotone',
+                        fill: true,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        pointBorderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: { legend: { display: false }, tooltip: { padding: 10, displayColors: false } },
+                    scales: {
+                        y: { beginAtZero: true, suggestedMax: 4, ticks: { precision: 0 }, border: { display: false } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            function paint() {
+                var dataset = chart.data.datasets[0];
+                dataset.borderColor = token('--admin-chart');
+                dataset.backgroundColor = token('--admin-chart-fill');
+                dataset.pointBackgroundColor = token('--admin-chart');
+                dataset.pointBorderColor = token('--admin-surface');
+                chart.options.scales.y.grid.color = token('--admin-chart-grid');
+                chart.options.scales.y.ticks.color = token('--admin-text-muted');
+                chart.options.scales.x.ticks.color = token('--admin-text-muted');
+                chart.update('none');
+            }
+
+            paint();
+            document.addEventListener('admin:themechange', paint);
+        })();
     </script>
 @endpush

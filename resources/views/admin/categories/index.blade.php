@@ -3,6 +3,12 @@
 @section('page-title', 'Categories')
 @section('page-subtitle', 'Organize the storefront catalog into categories')
 
+@section('page-actions')
+    <a href="{{ route('admin.categories.create') }}" class="admin-btn admin-btn--primary">
+        <x-admin.icon name="plus" :size="16" /> Add category
+    </a>
+@endsection
+
 @section('content')
 
     @if (session('status') === 'category-created')
@@ -29,10 +35,6 @@
 
             <button type="button" id="categoriesClearFilters" class="admin-table-action">Clear</button>
         </div>
-
-        <a href="{{ route('admin.categories.create') }}" class="admin-btn admin-btn--primary admin-btn--sm">
-            + Add Category
-        </a>
     </div>
 
     <div class="admin-table-wrap">
@@ -72,24 +74,10 @@
                         </td>
                         <td data-order="{{ $category->created_at->timestamp }}">{{ $category->created_at->format('M d, Y') }}</td>
                         <td>
-                            <div class="admin-table-actions">
-                                <a href="{{ route('admin.categories.edit', $category) }}" class="admin-table-btn">Edit</a>
-
-                                <form method="POST" action="{{ route('admin.categories.toggle-status', $category) }}" class="admin-table-action-form">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="admin-table-btn">
-                                        {{ $category->is_active ? 'Deactivate' : 'Activate' }}
-                                    </button>
-                                </form>
-
-                                <form method="POST" action="{{ route('admin.categories.destroy', $category) }}" class="admin-table-action-form"
-                                    onsubmit="return confirm('Delete {{ $category->category_name }}? This cannot be undone.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="admin-table-btn admin-table-btn--danger">Delete</button>
-                                </form>
-                            </div>
+                            <x-admin.row-actions :name="$category->category_name" :active="$category->is_active"
+                                :edit="route('admin.categories.edit', $category)"
+                                :toggle="route('admin.categories.toggle-status', $category)"
+                                :delete="route('admin.categories.destroy', $category)" />
                         </td>
                     </tr>
                 @endforeach
