@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,14 @@ class Product extends Model
     public function images()
     {
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
+    }
+
+    /**
+     * Products that are out of stock or at/below their low stock threshold.
+     */
+    public function scopeNeedsRestock(Builder $query): Builder
+    {
+        return $query->whereColumn('stock_quantity', '<=', 'low_stock_threshold');
     }
 
     protected function imageUrl(): Attribute

@@ -132,7 +132,7 @@
             </form>
 
             <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
-                onsubmit="return confirm('Delete {{ $category->category_name }}? This cannot be undone.');">
+                data-confirm="Delete {{ $category->category_name }}? This cannot be undone.">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="admin-btn admin-btn--danger">Delete Category</button>
