@@ -3,6 +3,12 @@
 @section('page-title', 'Products')
 @section('page-subtitle', 'Manage your catalog, pricing, and stock levels')
 
+@section('page-actions')
+    <a href="{{ route('admin.products.create') }}" class="admin-btn admin-btn--primary">
+        <x-admin.icon name="plus" :size="16" /> Add product
+    </a>
+@endsection
+
 @section('content')
 
     @if (session('status') === 'product-created')
@@ -26,10 +32,10 @@
     <div class="admin-stats-grid">
         <div class="admin-stat-card">
             <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon" style="background: #1f1f1f;">
+                <span class="admin-stat-card__icon">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M2.5 6.25 10 2.5l7.5 3.75-7.5 3.75-7.5-3.75Z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
-                        <path d="M2.5 6.25V13.75L10 17.5l7.5-3.75V6.25M10 10v7.5" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M2.5 6.25 10 2.5l7.5 3.75-7.5 3.75-7.5-3.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M2.5 6.25V13.75L10 17.5l7.5-3.75V6.25M10 10v7.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
                     </svg>
                 </span>
             </div>
@@ -39,9 +45,9 @@
 
         <div class="admin-stat-card">
             <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon" style="background: #4d7c22;">
+                <span class="admin-stat-card__icon admin-stat-card__icon--success">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3.333 10.417 8.333 15l8.334-10" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M3.333 10.417 8.333 15l8.334-10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </span>
             </div>
@@ -51,9 +57,9 @@
 
         <div class="admin-stat-card">
             <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon" style="background: #b5670a;">
+                <span class="admin-stat-card__icon admin-stat-card__icon--warning">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10 7.5v3.333M10 13.75h.008M8.626 3.144 1.68 15.417a1.25 1.25 0 0 0 1.083 1.875h14.474a1.25 1.25 0 0 0 1.083-1.875L11.374 3.144a1.25 1.25 0 0 0-2.166 0Z" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M10 7.5v3.333M10 13.75h.008M8.626 3.144 1.68 15.417a1.25 1.25 0 0 0 1.083 1.875h14.474a1.25 1.25 0 0 0 1.083-1.875L11.374 3.144a1.25 1.25 0 0 0-2.166 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </span>
             </div>
@@ -63,9 +69,9 @@
 
         <div class="admin-stat-card">
             <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon" style="background: #c32929;">
+                <span class="admin-stat-card__icon admin-stat-card__icon--danger">
                     <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M15 5 5 15M5 5l10 10" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M15 5 5 15M5 5l10 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
                 </span>
             </div>
@@ -85,9 +91,10 @@
 
             <select id="productsStockFilter" class="admin-filter-select">
                 <option value="">All Stock Levels</option>
-                <option value="in_stock">In Stock</option>
-                <option value="low_stock">Low Stock</option>
-                <option value="out_of_stock">Out of Stock</option>
+                <option value="attention" @selected(request('stock') === 'attention')>Needs Restocking</option>
+                <option value="in_stock" @selected(request('stock') === 'in_stock')>In Stock</option>
+                <option value="low_stock" @selected(request('stock') === 'low_stock')>Low Stock</option>
+                <option value="out_of_stock" @selected(request('stock') === 'out_of_stock')>Out of Stock</option>
             </select>
 
             <select id="productsStatusFilter" class="admin-filter-select">
@@ -98,10 +105,6 @@
 
             <button type="button" id="productsClearFilters" class="admin-table-action">Clear</button>
         </div>
-
-        <a href="{{ route('admin.products.create') }}" class="admin-btn admin-btn--primary admin-btn--sm">
-            + Add Product
-        </a>
     </div>
 
     <div class="admin-table-wrap">
@@ -164,24 +167,10 @@
                             </div>
                         </td>
                         <td>
-                            <div class="admin-table-actions">
-                                <a href="{{ route('admin.products.edit', $product) }}" class="admin-table-btn">Edit</a>
-
-                                <form method="POST" action="{{ route('admin.products.toggle-status', $product) }}" class="admin-table-action-form">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="admin-table-btn">
-                                        {{ $product->is_active ? 'Deactivate' : 'Activate' }}
-                                    </button>
-                                </form>
-
-                                <form method="POST" action="{{ route('admin.products.destroy', $product) }}" class="admin-table-action-form"
-                                    onsubmit="return confirm('Delete {{ $product->name }}? This cannot be undone.');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="admin-table-btn admin-table-btn--danger">Delete</button>
-                                </form>
-                            </div>
+                            <x-admin.row-actions :name="$product->name" :active="$product->is_active"
+                                :edit="route('admin.products.edit', $product)"
+                                :toggle="route('admin.products.toggle-status', $product)"
+                                :delete="route('admin.products.destroy', $product)" />
                         </td>
                     </tr>
                 @endforeach
@@ -203,6 +192,7 @@
             var table = new DataTable('#productsTable', {
                 order: [[0, 'asc']],
                 pageLength: 10,
+                search: { search: @json((string) request('q', '')) },
                 dom: '<"admin-dt-controls"lf>rt<"admin-dt-footer"ip>',
                 columnDefs: [
                     { targets: -1, orderable: false, searchable: false },
@@ -238,12 +228,18 @@
                     return false;
                 }
 
+                if (stock === 'attention') {
+                    return row.getAttribute('data-stock') !== 'in_stock';
+                }
+
                 if (stock && row.getAttribute('data-stock') !== stock) {
                     return false;
                 }
 
                 return true;
             });
+
+            table.draw();
 
             ['productsStatusFilter', 'productsCategoryFilter', 'productsStockFilter'].forEach(function (id) {
                 document.getElementById(id).addEventListener('change', function () {

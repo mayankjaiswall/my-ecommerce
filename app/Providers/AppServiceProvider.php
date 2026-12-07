@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +26,14 @@ class AppServiceProvider extends ServiceProvider
             $view->with('navCategories', Category::where('is_active', true)
                 ->orderBy('category_name')
                 ->get());
+        });
+
+        View::composer('layouts.admin', function ($view) {
+            $view->with('stockAlertCount', Product::needsRestock()->count())
+                ->with('stockAlerts', Product::needsRestock()
+                    ->orderBy('stock_quantity')
+                    ->take(5)
+                    ->get());
         });
     }
 }
