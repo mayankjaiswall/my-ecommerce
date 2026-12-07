@@ -271,7 +271,7 @@
             </form>
 
             <form method="POST" action="{{ route('admin.products.destroy', $product) }}"
-                onsubmit="return confirm('Delete {{ $product->name }}? This cannot be undone.');">
+                data-confirm="Delete {{ $product->name }}? This cannot be undone.">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="admin-btn admin-btn--danger">Delete Product</button>
