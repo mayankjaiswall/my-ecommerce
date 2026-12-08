@@ -25,23 +25,33 @@
         <div class="admin-alert admin-alert--danger">This category has products assigned to it. Reassign or remove those products before deleting it.</div>
     @endif
 
-    <div class="admin-toolbar admin-toolbar--split">
-        <div class="admin-toolbar__filters">
-            <select id="categoriesStatusFilter" class="admin-filter-select">
-                <option value="">All Statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-            </select>
+    <x-admin.filters table="categoriesTable" placeholder="Search by category or slug">
+        <select data-filter="status" class="admin-filter-select" aria-label="Status">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+        </select>
 
-            <button type="button" id="categoriesClearFilters" class="admin-table-action">Clear</button>
-        </div>
-    </div>
+        <select data-filter="usage" class="admin-filter-select" aria-label="Products">
+            <option value="">With or without products</option>
+            <option value="used">Has products</option>
+            <option value="empty">No products</option>
+        </select>
+
+        <select data-filter="added" data-type="days" class="admin-filter-select" aria-label="Added date">
+            <option value="">Added any time</option>
+            <option value="7">Added in last 7 days</option>
+            <option value="30">Added in last 30 days</option>
+            <option value="90">Added in last 90 days</option>
+        </select>
+    </x-admin.filters>
 
     <div class="admin-table-wrap">
-        <table id="categoriesTable" class="admin-datatable" style="width: 100%;">
+        <table id="categoriesTable" class="admin-datatable" style="width: 100%;" data-admin-table data-noun="categories" data-sort="3" data-direction="desc">
             <thead>
                 <tr>
                     <th>Category</th>
+                    <th>Products</th>
                     <th>Status</th>
                     <th>Created</th>
                     <th class="admin-dt-no-sort">Actions</th>
@@ -49,7 +59,9 @@
             </thead>
             <tbody>
                 @foreach ($categories as $category)
-                    <tr data-status="{{ $category->is_active ? 'active' : 'inactive' }}">
+                    <tr data-status="{{ $category->is_active ? 'active' : 'inactive' }}"
+                        data-usage="{{ $category->products_count ? 'used' : 'empty' }}"
+                        data-added="{{ $category->created_at->timestamp }}">
                         <td data-order="{{ $category->category_name }}">
                             <div class="admin-table-category">
                                 <span class="admin-avatar admin-avatar--square">
@@ -65,6 +77,7 @@
                                 </div>
                             </div>
                         </td>
+                        <td class="admin-num">{{ $category->products_count }}</td>
                         <td data-order="{{ $category->is_active ? 1 : 0 }}">
                             @if ($category->is_active)
                                 <span class="admin-badge admin-badge--active">Active</span>
@@ -86,65 +99,3 @@
     </div>
 
 @endsection
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/admin-datatable.css') }}">
-@endpush
-
-@push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net@2.1.8/js/dataTables.min.js"></script>
-    <script>
-        (function () {
-            var table = new DataTable('#categoriesTable', {
-                order: [[2, 'desc']],
-                pageLength: 10,
-                dom: '<"admin-dt-controls"lf>rt<"admin-dt-footer"ip>',
-                columnDefs: [
-                    { targets: -1, orderable: false, searchable: false },
-                ],
-                language: {
-                    search: '',
-                    searchPlaceholder: 'Search by category or slug',
-                    lengthMenu: 'Show _MENU_ categories',
-                    emptyTable: 'No categories found.',
-                    zeroRecords: 'No matching categories found.',
-                    info: 'Showing _START_ to _END_ of _TOTAL_ categories',
-                    infoEmpty: 'Showing 0 categories',
-                    infoFiltered: '(filtered from _MAX_ total)',
-                    paginate: { previous: '‹', next: '›' },
-                },
-            });
-
-            DataTable.ext.search.push(function (settings, searchData, index) {
-                if (settings.nTable.id !== 'categoriesTable') {
-                    return true;
-                }
-
-                var row = table.row(index).node();
-                var status = document.getElementById('categoriesStatusFilter').value;
-
-                if (status && row.getAttribute('data-status') !== status) {
-                    return false;
-                }
-
-                return true;
-            });
-
-            document.getElementById('categoriesStatusFilter').addEventListener('change', function () {
-                table.draw();
-            });
-
-            document.getElementById('categoriesClearFilters').addEventListener('click', function () {
-                document.getElementById('categoriesStatusFilter').value = '';
-
-                var searchInput = document.querySelector('#categoriesTable_wrapper .dt-search input');
-                if (searchInput) {
-                    searchInput.value = '';
-                }
-
-                table.search('').draw();
-            });
-        })();
-    </script>
-@endpush
