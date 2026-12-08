@@ -15,7 +15,7 @@ class CategoryController extends Controller
     public function index(): View
     {
         return view('admin.categories.index', [
-            'categories' => Category::latest()->get(),
+            'categories' => Category::withCount('products')->latest()->get(),
         ]);
     }
 

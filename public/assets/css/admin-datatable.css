@@ -4,53 +4,89 @@
   padding: 0;
 }
 
-.admin-dt-controls {
+.admin-filterbar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 22px;
-  border-bottom: 1px solid var(--admin-border);
   flex-wrap: wrap;
-}
-
-.admin-dt-controls .dt-length,
-.admin-dt-controls .dt-search {
-  display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.admin-filterbar__search {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--admin-input-border);
+  border-radius: var(--admin-radius-sm);
+  background: var(--admin-surface);
   color: var(--admin-text-muted);
 }
 
-.admin-dt-controls .dt-length label,
-.admin-dt-controls .dt-search label {
+.admin-filterbar__search:focus-within,
+.admin-filterbar__search:has(.is-active) {
+  border-color: var(--admin-primary);
+}
+
+.admin-filterbar__search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--admin-text);
+  font-size: 13px;
+}
+
+.admin-body .admin-filterbar__search input:focus-visible {
+  outline: none;
+}
+
+.admin-body .admin-filterbar .admin-filter-select {
+  min-width: 140px;
+  height: 38px;
+  padding: 0 10px;
+}
+
+.admin-body .admin-filterbar .admin-filter-select.is-active {
+  border-color: var(--admin-primary);
+  background-color: var(--admin-primary-light);
+}
+
+.admin-filterbar__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--admin-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-dt-footer .dt-length {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0;
+  font-size: 12.5px;
+  color: var(--admin-text-muted);
 }
 
-.admin-dt-controls .dt-length select,
-.admin-dt-controls .dt-search input {
-  padding: 10px 14px;
+.admin-dt-footer .dt-length select {
+  padding: 6px 8px;
   border: 1px solid var(--admin-border);
   border-radius: var(--admin-radius-sm);
-  font-family: var(--admin-font);
-  font-size: 13px;
-  color: var(--admin-text);
   background: var(--admin-surface);
+  color: var(--admin-text);
+  font-size: 12.5px;
 }
 
-.admin-dt-controls .dt-search input {
-  min-width: 220px;
-}
-
-.admin-dt-controls .dt-length select:focus,
-.admin-dt-controls .dt-search input:focus {
-  outline: none;
-  border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px var(--admin-primary-light);
+.admin-dt-footer .dt-paging {
+  margin-left: auto;
 }
 
 table.admin-datatable {
@@ -65,14 +101,14 @@ table.admin-datatable th {
   letter-spacing: 0.06em;
   color: var(--admin-text-muted);
   font-weight: 600;
-  padding: 12px 22px;
+  padding: 10px 18px;
   background: var(--admin-surface-2);
   white-space: nowrap;
   border-bottom: 1px solid var(--admin-border);
 }
 
 table.admin-datatable td {
-  padding: 14px 22px;
+  padding: 10px 18px;
   font-size: 13.5px;
   color: var(--admin-text);
   border-bottom: 1px solid var(--admin-border);
@@ -100,7 +136,7 @@ table.admin-datatable thead th.dt-orderable-desc {
 table.admin-datatable thead th.dt-orderable-asc .dt-column-order,
 table.admin-datatable thead th.dt-orderable-desc .dt-column-order {
   position: absolute;
-  right: 22px;
+  right: 14px;
   top: 50%;
   transform: translateY(-50%);
   width: 10px;
