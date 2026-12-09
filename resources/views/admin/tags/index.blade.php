@@ -23,27 +23,30 @@
         <div class="admin-alert admin-alert--success">Tag has been deleted.</div>
     @endif
 
-    <div class="admin-toolbar admin-toolbar--split">
-        <div class="admin-toolbar__filters">
-            <select id="tagsCategoryFilter" class="admin-filter-select">
-                <option value="">All Categories</option>
-                @foreach ($categories as $category)
-                    <option value="{{ $category->id }}">{{ $category->category_name }}</option>
-                @endforeach
-            </select>
+    <x-admin.filters table="tagsTable" placeholder="Search by tag or slug">
+        <select data-filter="category" class="admin-filter-select" aria-label="Category">
+            <option value="">All categories</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}">{{ $category->category_name }}</option>
+            @endforeach
+        </select>
 
-            <select id="tagsStatusFilter" class="admin-filter-select">
-                <option value="">All Statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-            </select>
+        <select data-filter="status" class="admin-filter-select" aria-label="Status">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+        </select>
 
-            <button type="button" id="tagsClearFilters" class="admin-table-action">Clear</button>
-        </div>
-    </div>
+        <select data-filter="added" data-type="days" class="admin-filter-select" aria-label="Added date">
+            <option value="">Added any time</option>
+            <option value="7">Added in last 7 days</option>
+            <option value="30">Added in last 30 days</option>
+            <option value="90">Added in last 90 days</option>
+        </select>
+    </x-admin.filters>
 
     <div class="admin-table-wrap">
-        <table id="tagsTable" class="admin-datatable" style="width: 100%;">
+        <table id="tagsTable" class="admin-datatable" style="width: 100%;" data-admin-table data-noun="tags" data-sort="3" data-direction="desc">
             <thead>
                 <tr>
                     <th>Tag</th>
@@ -55,7 +58,7 @@
             </thead>
             <tbody>
                 @foreach ($tags as $tag)
-                    <tr data-status="{{ $tag->is_active ? 'active' : 'inactive' }}" data-category="{{ $tag->category_id }}">
+                    <tr data-status="{{ $tag->is_active ? 'active' : 'inactive' }}" data-category="{{ $tag->category_id }}" data-added="{{ $tag->created_at->timestamp }}">
                         <td data-order="{{ $tag->name }}">
                             <div class="admin-table-category__name">{{ $tag->name }}</div>
                             <div class="admin-table-category__slug">/{{ $tag->slug }}</div>
@@ -84,75 +87,3 @@
     </div>
 
 @endsection
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/admin-datatable.css') }}">
-@endpush
-
-@push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net@2.1.8/js/dataTables.min.js"></script>
-    <script>
-        (function () {
-            var table = new DataTable('#tagsTable', {
-                order: [[3, 'desc']],
-                pageLength: 10,
-                dom: '<"admin-dt-controls"lf>rt<"admin-dt-footer"ip>',
-                columnDefs: [
-                    { targets: -1, orderable: false, searchable: false },
-                ],
-                language: {
-                    search: '',
-                    searchPlaceholder: 'Search by tag or slug',
-                    lengthMenu: 'Show _MENU_ tags',
-                    emptyTable: 'No tags found.',
-                    zeroRecords: 'No matching tags found.',
-                    info: 'Showing _START_ to _END_ of _TOTAL_ tags',
-                    infoEmpty: 'Showing 0 tags',
-                    infoFiltered: '(filtered from _MAX_ total)',
-                    paginate: { previous: '‹', next: '›' },
-                },
-            });
-
-            DataTable.ext.search.push(function (settings, searchData, index) {
-                if (settings.nTable.id !== 'tagsTable') {
-                    return true;
-                }
-
-                var row = table.row(index).node();
-                var status = document.getElementById('tagsStatusFilter').value;
-                var category = document.getElementById('tagsCategoryFilter').value;
-
-                if (status && row.getAttribute('data-status') !== status) {
-                    return false;
-                }
-
-                if (category && row.getAttribute('data-category') !== category) {
-                    return false;
-                }
-
-                return true;
-            });
-
-            document.getElementById('tagsStatusFilter').addEventListener('change', function () {
-                table.draw();
-            });
-
-            document.getElementById('tagsCategoryFilter').addEventListener('change', function () {
-                table.draw();
-            });
-
-            document.getElementById('tagsClearFilters').addEventListener('click', function () {
-                document.getElementById('tagsStatusFilter').value = '';
-                document.getElementById('tagsCategoryFilter').value = '';
-
-                var searchInput = document.querySelector('#tagsTable_wrapper .dt-search input');
-                if (searchInput) {
-                    searchInput.value = '';
-                }
-
-                table.search('').draw();
-            });
-        })();
-    </script>
-@endpush

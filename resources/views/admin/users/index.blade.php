@@ -19,25 +19,30 @@
         <div class="admin-alert admin-alert--danger">{{ session('error') }}</div>
     @endif
 
-    <div class="admin-toolbar">
-        <select id="usersRoleFilter" class="admin-filter-select">
-            <option value="">All Roles</option>
+    <x-admin.filters table="usersTable" placeholder="Search by name or email">
+        <select data-filter="role" class="admin-filter-select" aria-label="Role">
+            <option value="">All roles</option>
             @foreach ($roles as $role)
                 <option value="{{ $role->name }}">{{ \Illuminate\Support\Str::title(str_replace('_', ' ', $role->name)) }}</option>
             @endforeach
         </select>
 
-        <select id="usersStatusFilter" class="admin-filter-select">
-            <option value="">All Statuses</option>
+        <select data-filter="status" class="admin-filter-select" aria-label="Status">
+            <option value="">All statuses</option>
             <option value="active">Active</option>
             <option value="inactive">Inactive</option>
         </select>
 
-        <button type="button" id="usersClearFilters" class="admin-table-action">Clear</button>
-    </div>
+        <select data-filter="added" data-type="days" class="admin-filter-select" aria-label="Joined date">
+            <option value="">Joined any time</option>
+            <option value="7">Joined in last 7 days</option>
+            <option value="30">Joined in last 30 days</option>
+            <option value="90">Joined in last 90 days</option>
+        </select>
+    </x-admin.filters>
 
     <div class="admin-table-wrap">
-        <table id="usersTable" class="admin-datatable" style="width: 100%;">
+        <table id="usersTable" class="admin-datatable" style="width: 100%;" data-admin-table data-noun="users" data-sort="3" data-direction="desc">
             <thead>
                 <tr>
                     <th>User</th>
@@ -49,7 +54,7 @@
             </thead>
             <tbody>
                 @foreach ($users as $user)
-                    <tr data-role="{{ $user->role->name ?? '' }}" data-status="{{ $user->is_active ? 'active' : 'inactive' }}">
+                    <tr data-role="{{ $user->role->name ?? '' }}" data-status="{{ $user->is_active ? 'active' : 'inactive' }}" data-added="{{ $user->created_at->timestamp }}">
                         <td data-order="{{ $user->name }}">
                             <div class="admin-table-user">
                                 <span class="admin-avatar">
@@ -96,75 +101,3 @@
     </div>
 
 @endsection
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/admin-datatable.css') }}">
-@endpush
-
-@push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net@2.1.8/js/dataTables.min.js"></script>
-    <script>
-        (function () {
-            var table = new DataTable('#usersTable', {
-                order: [[3, 'desc']],
-                pageLength: 10,
-                dom: '<"admin-dt-controls"lf>rt<"admin-dt-footer"ip>',
-                columnDefs: [
-                    { targets: -1, orderable: false, searchable: false },
-                ],
-                language: {
-                    search: '',
-                    searchPlaceholder: 'Search by name or email',
-                    lengthMenu: 'Show _MENU_ users',
-                    emptyTable: 'No users found.',
-                    zeroRecords: 'No matching users found.',
-                    info: 'Showing _START_ to _END_ of _TOTAL_ users',
-                    infoEmpty: 'Showing 0 users',
-                    infoFiltered: '(filtered from _MAX_ total)',
-                    paginate: { previous: '‹', next: '›' },
-                },
-            });
-
-            DataTable.ext.search.push(function (settings, searchData, index, rowData, counter) {
-                if (settings.nTable.id !== 'usersTable') {
-                    return true;
-                }
-
-                var row = table.row(index).node();
-                var role = document.getElementById('usersRoleFilter').value;
-                var status = document.getElementById('usersStatusFilter').value;
-
-                if (role && row.getAttribute('data-role') !== role) {
-                    return false;
-                }
-
-                if (status && row.getAttribute('data-status') !== status) {
-                    return false;
-                }
-
-                return true;
-            });
-
-            document.getElementById('usersRoleFilter').addEventListener('change', function () {
-                table.draw();
-            });
-
-            document.getElementById('usersStatusFilter').addEventListener('change', function () {
-                table.draw();
-            });
-
-            document.getElementById('usersClearFilters').addEventListener('click', function () {
-                document.getElementById('usersRoleFilter').value = '';
-                document.getElementById('usersStatusFilter').value = '';
-
-                var searchInput = document.querySelector('#usersTable_wrapper .dt-search input');
-                if (searchInput) {
-                    searchInput.value = '';
-                }
-
-                table.search('').draw();
-            });
-        })();
-    </script>
-@endpush
