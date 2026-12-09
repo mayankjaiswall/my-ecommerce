@@ -23,92 +23,45 @@
         <div class="admin-alert admin-alert--success">Product has been deleted.</div>
     @endif
 
-    @php
-        $inStockCount = $products->where('stock_status', 'in_stock')->count();
-        $lowStockCount = $products->where('stock_status', 'low_stock')->count();
-        $outOfStockCount = $products->where('stock_status', 'out_of_stock')->count();
-    @endphp
+    <x-admin.filters table="productsTable" placeholder="Search by product or SKU">
+        <select data-filter="category" class="admin-filter-select" aria-label="Category">
+            <option value="">All categories</option>
+            @foreach ($categories as $category)
+                <option value="{{ $category->id }}">{{ $category->category_name }}</option>
+            @endforeach
+        </select>
 
-    <div class="admin-stats-grid">
-        <div class="admin-stat-card">
-            <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M2.5 6.25 10 2.5l7.5 3.75-7.5 3.75-7.5-3.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                        <path d="M2.5 6.25V13.75L10 17.5l7.5-3.75V6.25M10 10v7.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-            </div>
-            <div class="admin-stat-card__value">{{ number_format($products->count()) }}</div>
-            <div class="admin-stat-card__label">Total Products</div>
-        </div>
+        <select data-filter="tag" data-depends-on="category" class="admin-filter-select" aria-label="Tag">
+            <option value="">All tags</option>
+            @foreach ($tags as $tag)
+                <option value="{{ $tag->id }}" data-category="{{ $tag->category_id }}">{{ $tag->name }}</option>
+            @endforeach
+        </select>
 
-        <div class="admin-stat-card">
-            <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon admin-stat-card__icon--success">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M3.333 10.417 8.333 15l8.334-10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-            </div>
-            <div class="admin-stat-card__value">{{ number_format($inStockCount) }}</div>
-            <div class="admin-stat-card__label">In Stock</div>
-        </div>
+        <select data-filter="stock" class="admin-filter-select" aria-label="Stock level">
+            <option value="">All stock levels</option>
+            <option value="attention">Needs restocking</option>
+            <option value="in_stock">In stock</option>
+            <option value="low_stock">Low stock</option>
+            <option value="out_of_stock">Out of stock</option>
+        </select>
 
-        <div class="admin-stat-card">
-            <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon admin-stat-card__icon--warning">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M10 7.5v3.333M10 13.75h.008M8.626 3.144 1.68 15.417a1.25 1.25 0 0 0 1.083 1.875h14.474a1.25 1.25 0 0 0 1.083-1.875L11.374 3.144a1.25 1.25 0 0 0-2.166 0Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-            </div>
-            <div class="admin-stat-card__value">{{ number_format($lowStockCount) }}</div>
-            <div class="admin-stat-card__label">Low Stock</div>
-        </div>
+        <select data-filter="status" class="admin-filter-select" aria-label="Status">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+        </select>
 
-        <div class="admin-stat-card">
-            <div class="admin-stat-card__top">
-                <span class="admin-stat-card__icon admin-stat-card__icon--danger">
-                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M15 5 5 15M5 5l10 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-            </div>
-            <div class="admin-stat-card__value">{{ number_format($outOfStockCount) }}</div>
-            <div class="admin-stat-card__label">Out of Stock</div>
-        </div>
-    </div>
-
-    <div class="admin-toolbar admin-toolbar--split">
-        <div class="admin-toolbar__filters">
-            <select id="productsCategoryFilter" class="admin-filter-select">
-                <option value="">All Categories</option>
-                @foreach ($categories as $category)
-                    <option value="{{ $category->id }}">{{ $category->category_name }}</option>
-                @endforeach
-            </select>
-
-            <select id="productsStockFilter" class="admin-filter-select">
-                <option value="">All Stock Levels</option>
-                <option value="attention" @selected(request('stock') === 'attention')>Needs Restocking</option>
-                <option value="in_stock" @selected(request('stock') === 'in_stock')>In Stock</option>
-                <option value="low_stock" @selected(request('stock') === 'low_stock')>Low Stock</option>
-                <option value="out_of_stock" @selected(request('stock') === 'out_of_stock')>Out of Stock</option>
-            </select>
-
-            <select id="productsStatusFilter" class="admin-filter-select">
-                <option value="">All Statuses</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-            </select>
-
-            <button type="button" id="productsClearFilters" class="admin-table-action">Clear</button>
-        </div>
-    </div>
+        <select data-filter="added" data-type="days" class="admin-filter-select" aria-label="Added date">
+            <option value="">Added any time</option>
+            <option value="7">Added in last 7 days</option>
+            <option value="30">Added in last 30 days</option>
+            <option value="90">Added in last 90 days</option>
+        </select>
+    </x-admin.filters>
 
     <div class="admin-table-wrap">
-        <table id="productsTable" class="admin-datatable" style="width: 100%;">
+        <table id="productsTable" class="admin-datatable" style="width: 100%;" data-admin-table data-noun="products" data-sort="0" data-direction="asc">
             <thead>
                 <tr>
                     <th>Product</th>
@@ -123,7 +76,9 @@
                 @foreach ($products as $product)
                     <tr data-status="{{ $product->is_active ? 'active' : 'inactive' }}"
                         data-category="{{ $product->category_id }}"
-                        data-stock="{{ $product->stock_status }}">
+                        data-tag="{{ $product->tag_id }}"
+                        data-stock="{{ $product->stock_status }}{{ $product->stock_status === 'in_stock' ? '' : ' attention' }}"
+                        data-added="{{ $product->created_at?->timestamp }}">
                         <td data-order="{{ $product->name }}">
                             <div class="admin-table-product">
                                 <span class="admin-avatar admin-avatar--square">
@@ -179,86 +134,3 @@
     </div>
 
 @endsection
-
-@push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/admin-datatable.css') }}">
-@endpush
-
-@push('scripts')
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/datatables.net@2.1.8/js/dataTables.min.js"></script>
-    <script>
-        (function () {
-            var table = new DataTable('#productsTable', {
-                order: [[0, 'asc']],
-                pageLength: 10,
-                search: { search: @json((string) request('q', '')) },
-                dom: '<"admin-dt-controls"lf>rt<"admin-dt-footer"ip>',
-                columnDefs: [
-                    { targets: -1, orderable: false, searchable: false },
-                ],
-                language: {
-                    search: '',
-                    searchPlaceholder: 'Search by product or SKU',
-                    lengthMenu: 'Show _MENU_ products',
-                    emptyTable: 'No products found.',
-                    zeroRecords: 'No matching products found.',
-                    info: 'Showing _START_ to _END_ of _TOTAL_ products',
-                    infoEmpty: 'Showing 0 products',
-                    infoFiltered: '(filtered from _MAX_ total)',
-                    paginate: { previous: '‹', next: '›' },
-                },
-            });
-
-            DataTable.ext.search.push(function (settings, searchData, index) {
-                if (settings.nTable.id !== 'productsTable') {
-                    return true;
-                }
-
-                var row = table.row(index).node();
-                var status = document.getElementById('productsStatusFilter').value;
-                var category = document.getElementById('productsCategoryFilter').value;
-                var stock = document.getElementById('productsStockFilter').value;
-
-                if (status && row.getAttribute('data-status') !== status) {
-                    return false;
-                }
-
-                if (category && row.getAttribute('data-category') !== category) {
-                    return false;
-                }
-
-                if (stock === 'attention') {
-                    return row.getAttribute('data-stock') !== 'in_stock';
-                }
-
-                if (stock && row.getAttribute('data-stock') !== stock) {
-                    return false;
-                }
-
-                return true;
-            });
-
-            table.draw();
-
-            ['productsStatusFilter', 'productsCategoryFilter', 'productsStockFilter'].forEach(function (id) {
-                document.getElementById(id).addEventListener('change', function () {
-                    table.draw();
-                });
-            });
-
-            document.getElementById('productsClearFilters').addEventListener('click', function () {
-                document.getElementById('productsStatusFilter').value = '';
-                document.getElementById('productsCategoryFilter').value = '';
-                document.getElementById('productsStockFilter').value = '';
-
-                var searchInput = document.querySelector('#productsTable_wrapper .dt-search input');
-                if (searchInput) {
-                    searchInput.value = '';
-                }
-
-                table.search('').draw();
-            });
-        })();
-    </script>
-@endpush

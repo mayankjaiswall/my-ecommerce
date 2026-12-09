@@ -58,7 +58,8 @@
         <aside class="admin-sidebar" id="adminSidebar">
             <div class="admin-sidebar__brand">
                 <a href="{{ route('admin.dashboard') }}" class="admin-sidebar__brand-logo">
-                    <x-logo :light="true" class="admin-sidebar__brand-logo-img" />
+                    <x-logo class="admin-sidebar__brand-logo-img admin-sidebar__brand-logo-img--light" />
+                    <x-logo :light="true" class="admin-sidebar__brand-logo-img admin-sidebar__brand-logo-img--dark" />
                 </a>
             </div>
 
