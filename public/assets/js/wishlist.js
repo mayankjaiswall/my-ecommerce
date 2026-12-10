@@ -77,10 +77,21 @@
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
       btn.setAttribute('title', active ? 'Remove From Wishlist' : 'Add To Wishlist');
+      btn.setAttribute('aria-label', active ? 'Remove from wishlist' : 'Add to wishlist');
     });
   }
 
   function extractItemFromButton(btn) {
+    if (btn.dataset.wishlistId) {
+      return {
+        id: btn.dataset.wishlistId,
+        title: btn.dataset.wishlistTitle,
+        price: btn.dataset.wishlistPrice,
+        image: btn.dataset.wishlistImage,
+        href: btn.dataset.wishlistUrl
+      };
+    }
+
     var card = btn.closest('.product-card');
     if (!card) return null;
 
@@ -156,9 +167,12 @@
 
       var img = node.querySelector('[data-wishlist-image]');
       if (img) {
-        img.setAttribute('src', item.image || '');
         img.setAttribute('alt', item.title || '');
+        img.hidden = !item.image;
+        if (item.image) img.setAttribute('src', item.image);
       }
+      var placeholder = node.querySelector('[data-wishlist-image-empty]');
+      if (placeholder) placeholder.hidden = Boolean(item.image);
 
       var titleEl = node.querySelector('[data-wishlist-title]');
       if (titleEl) titleEl.textContent = item.title;
@@ -203,4 +217,5 @@
   });
 
   document.addEventListener('DOMContentLoaded', refreshUI);
+  document.addEventListener('storefront:products-updated', updateButtonStates);
 })();
