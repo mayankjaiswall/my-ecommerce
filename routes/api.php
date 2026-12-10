@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\SocialAuthController;
 use App\Http\Controllers\Api\TagController;
+use App\Http\Controllers\CartController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,5 +32,11 @@ Route::get('/tags/{slug}', [TagController::class, 'show']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
+
+    Route::get('/cart', [CartController::class, 'show'])->name('api.cart.show');
+    Route::post('/cart/items', [CartController::class, 'store'])->name('api.cart.items.store');
+    Route::put('/cart/items/{id}', [CartController::class, 'update'])->whereNumber('id')->name('api.cart.items.update');
+    Route::delete('/cart/items/{id}', [CartController::class, 'destroy'])->whereNumber('id')->name('api.cart.items.destroy');
+    Route::delete('/cart', [CartController::class, 'clear'])->name('api.cart.clear');
 });
 
