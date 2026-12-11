@@ -37,8 +37,9 @@
           </svg>
         </button>
 
-        <a class="pc__img-wrapper" data-wishlist-href href="#">
-          <img loading="lazy" data-wishlist-image src="" alt="" class="pc__img">
+        <a class="pc__img-wrapper storefront-product-media" data-wishlist-href href="#">
+          <img loading="lazy" data-wishlist-image alt="" class="pc__img" hidden>
+          <span class="storefront-image-empty" data-wishlist-image-empty hidden>Image unavailable</span>
         </a>
 
         <div class="pc__info position-relative">

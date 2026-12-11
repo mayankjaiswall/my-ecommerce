@@ -23,9 +23,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('layouts.app', function ($view) {
-            $view->with('navCategories', Category::where('is_active', true)
-                ->orderBy('category_name')
-                ->get());
+            if (! isset($view->getData()['navCategories'])) {
+                $view->with('navCategories', Category::where('is_active', true)
+                    ->orderBy('category_name')
+                    ->get());
+            }
         });
 
         View::composer('layouts.admin', function ($view) {
