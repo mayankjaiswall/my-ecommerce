@@ -1339,8 +1339,8 @@ function pureFadeOut(e) {
     window.location.href='./shop_order_complete.html';
   });
 
-  document.querySelector('.js-show-register').addEventListener('click', function(e) {
-    document.querySelector(this.getAttribute("href")).click();
+  document.querySelector('.js-show-register')?.addEventListener('click', function() {
+    document.querySelector(this.getAttribute("href"))?.click();
   });
 
   if($('[data-fancybox="gallery"]').length > 0) {
