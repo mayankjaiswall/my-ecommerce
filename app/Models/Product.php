@@ -51,6 +51,31 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('sort_order');
     }
 
+    public function scopeVisibleInStorefront(Builder $query): Builder
+    {
+        return $query->where('is_active', true)
+            ->whereHas('category', fn (Builder $category) => $category->where('is_active', true));
+    }
+
+    public function isVisibleInStorefront(): bool
+    {
+        return $this->is_active && $this->category->is_active;
+    }
+
+    protected function storefrontImageUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->image_url ?? $this->images->first()?->image_url,
+        );
+    }
+
+    protected function discountPercent(): Attribute
+    {
+        return Attribute::make(get: fn () => $this->compare_price > $this->price
+            ? round(100 * (1 - $this->price / $this->compare_price), 2)
+            : null);
+    }
+
     /**
      * Products that are out of stock or at/below their low stock threshold.
      */
