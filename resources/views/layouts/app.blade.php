@@ -24,7 +24,10 @@
       integrity="sha512-SfTiTlX6kk+qitfevl/7LibUOeJWlt9rbyDn92a1DqWOw9vWG2MFoays0sgObmWazO5BQPiFucnnEAjpAB+/Sw=="
       crossorigin="anonymous" referrerpolicy="no-referrer">
 </head>
-<body class="gradient-bg">
+<body class="gradient-bg" data-cart-session="{{ auth()->check() ? 'signed-in' : 'guest' }}"
+    data-cart-contents-url="{{ route('cart.contents') }}" data-cart-items-url="{{ route('cart.items.store') }}"
+    data-cart-url="{{ route('cart') }}" data-cart-quote-url="{{ route('cart.guest.quote') }}"
+    data-cart-merge-url="{{ route('cart.guest.merge') }}">
     <svg class="d-none">
       <symbol id="icon_nav" viewBox="0 0 25 18">
         <rect width="25" height="2" />
@@ -297,7 +300,7 @@
           </a>
         </div>
   
-        <a href="#" class="header-tools__item header-tools__cart js-open-aside" data-aside="cartDrawer">
+        <a href="{{ route('cart') }}" class="header-tools__item header-tools__cart" aria-label="Cart">
           <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
             <use href="#icon_cart" />
           </svg>
@@ -308,10 +311,10 @@
       <nav
         class="header-mobile__navigation navigation d-flex flex-column w-100 position-absolute top-100 bg-body overflow-auto">
         <div class="container">
-          <form action="#" method="GET" class="search-field position-relative mt-4 mb-3">
+          <form action="{{ route('shop') }}" method="GET" class="search-field position-relative mt-4 mb-3">
             <div class="position-relative">
-              <input class="search-field__input w-100 border rounded-1" type="text" name="search-keyword"
-                placeholder="Search products" />
+              <input class="search-field__input w-100 border rounded-1" type="search" name="q"
+                maxlength="100" aria-label="Search products" placeholder="Search products" />
               <button class="btn-icon search-popup__submit pb-0 me-2" type="submit">
                 <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
                   xmlns="http://www.w3.org/2000/svg">
@@ -443,11 +446,11 @@
               </div>
 
               <div class="search-popup js-hidden-content">
-                <form action="#" method="GET" class="search-field container">
+                <form action="{{ route('shop') }}" method="GET" class="search-field container">
                   <p class="text-uppercase text-secondary fw-medium mb-4">What are you looking for?</p>
                   <div class="position-relative">
                     <input class="search-field__input search-popup__input w-100 fw-medium" type="text"
-                      name="search-keyword" placeholder="Search products" />
+                      name="q" maxlength="100" aria-label="Search products" placeholder="Search products" />
                     <button class="btn-icon search-popup__submit" type="submit">
                       <svg class="d-block" width="20" height="20" viewBox="0 0 20 20" fill="none"
                         xmlns="http://www.w3.org/2000/svg">
@@ -461,13 +464,12 @@
                     <div class="sub-menu search-suggestion">
                       <h6 class="sub-menu__title fs-base">Quicklinks</h6>
                       <ul class="sub-menu__list list-unstyled">
-                        <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">New Arrivals</a>
+                        <li class="sub-menu__item"><a href="{{ route('shop', ['sort' => 'newest']) }}" class="menu-link menu-link_us-s">New Arrivals</a>
                         </li>
-                        <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Dresses</a></li>
-                        <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">Accessories</a>
-                        </li>
-                        <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Footwear</a></li>
-                        <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Sweatshirt</a></li>
+                        @foreach ($navCategories->whereIn('slug', ['dresses', 'accessories', 'shoes', 'sweatshirts']) as $category)
+                          <li class="sub-menu__item"><a href="{{ route('shop', ['category' => $category->slug]) }}"
+                            class="menu-link menu-link_us-s">{{ $category->category_name }}</a></li>
+                        @endforeach
                       </ul>
                     </div>
 
@@ -539,7 +541,7 @@
       <div class="aside-content">
         <div class="site-drawer__categories">
           <h6 class="site-drawer__heading text-uppercase text-secondary">Shop by Category</h6>
-          <div class="site-drawer__grid">
+          <div class="site-drawer__grid" data-shop-drawer-categories>
             <a href="{{ route('shop') }}"
               class="site-drawer__grid-link {{ request()->routeIs('shop') && !request()->query('category') ? 'is-active' : '' }}">
               Shop All
@@ -575,6 +577,14 @@
       </div>
     </div>
     @yield('content')
+    @if (session('cart_status') || $errors->has('quantity'))
+      <div class="container mt-3">
+        <div class="alert {{ $errors->has('quantity') ? 'alert-danger' : 'alert-success' }}" role="status">
+          {{ $errors->first('quantity') ?: session('cart_status') }}
+        </div>
+      </div>
+    @endif
+    <div class="storefront-cart-feedback" data-cart-feedback role="status" aria-live="polite"></div>
     <hr class="mt-5 text-secondary" />
     <footer class="footer footer_type_2">
       <div class="footer-middle container">
@@ -648,11 +658,10 @@
           <div class="footer-column footer-menu mb-4 mb-lg-0">
             <h6 class="sub-menu__title text-uppercase">Shop</h6>
             <ul class="sub-menu__list list-unstyled">
-              <li class="sub-menu__item"><a href="shop2.html" class="menu-link menu-link_us-s">New Arrivals</a></li>
-              <li class="sub-menu__item"><a href="shop3.html" class="menu-link menu-link_us-s">Accessories</a></li>
-              <li class="sub-menu__item"><a href="shop4.html" class="menu-link menu-link_us-s">Men</a></li>
-              <li class="sub-menu__item"><a href="shop5.html" class="menu-link menu-link_us-s">Women</a></li>
-              <li class="sub-menu__item"><a href="shop1.html" class="menu-link menu-link_us-s">Shop All</a></li>
+              <li class="sub-menu__item"><a href="{{ route('shop', ['sort' => 'newest']) }}" class="menu-link menu-link_us-s">New Arrivals</a></li>
+              <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">Shop All</a></li>
+              <li class="sub-menu__item"><a href="{{ route('wishlist') }}" class="menu-link menu-link_us-s">Wishlist</a></li>
+              <li class="sub-menu__item"><a href="{{ route('cart') }}" class="menu-link menu-link_us-s">Cart</a></li>
             </ul>
           </div>
   
@@ -672,11 +681,11 @@
           <div class="footer-column footer-menu mb-4 mb-lg-0">
             <h6 class="sub-menu__title text-uppercase">Categories</h6>
             <ul class="sub-menu__list list-unstyled">
-              <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Shirts</a></li>
-              <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Jeans</a></li>
-              <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Shoes</a></li>
-              <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Bags</a></li>
-              <li class="sub-menu__item"><a href="#" class="menu-link menu-link_us-s">Shop All</a></li>
+              @foreach ($navCategories->whereIn('slug', ['shirts', 'jeans', 'shoes', 'bags']) as $category)
+                <li class="sub-menu__item"><a href="{{ route('shop', ['category' => $category->slug]) }}"
+                  class="menu-link menu-link_us-s">{{ $category->category_name }}</a></li>
+              @endforeach
+              <li class="sub-menu__item"><a href="{{ route('shop') }}" class="menu-link menu-link_us-s">Shop All</a></li>
             </ul>
           </div>
         </div>
@@ -741,5 +750,7 @@
     <script src="{{ asset('assets/js/plugins/countdown.js') }}"></script>
     <script src="{{ asset('assets/js/theme.js')}}"></script>
     <script src="{{ asset('assets/js/wishlist.js') }}"></script>
+    <script src="{{ asset('assets/js/cart.js') }}"></script>
+    @stack('storefront-scripts')
   </body>
 </html>
