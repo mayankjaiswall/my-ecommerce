@@ -58,33 +58,34 @@
         <aside class="admin-sidebar" id="adminSidebar">
             <div class="admin-sidebar__brand">
                 <a href="{{ route('admin.dashboard') }}" class="admin-sidebar__brand-logo">
-                    <x-logo class="admin-sidebar__brand-logo-img admin-sidebar__brand-logo-img--light" />
-                    <x-logo :light="true" class="admin-sidebar__brand-logo-img admin-sidebar__brand-logo-img--dark" />
+                    <x-logo :light="true" class="admin-sidebar__brand-logo-img" />
                 </a>
             </div>
 
             <nav class="admin-nav" aria-label="Admin">
                 @foreach ($navGroups as $group => $links)
-                    <p class="admin-nav__label">{{ $group }}</p>
-                    @foreach ($links as $link)
-                        @if ($link['route'])
-                            <a href="{{ route($link['route']) }}" title="{{ $link['label'] }}"
-                                class="admin-nav-link {{ request()->routeIs($link['active']) ? 'is-active' : '' }}"
-                                @if (request()->routeIs($link['active'])) aria-current="page" @endif>
-                                <x-admin.icon :name="$link['icon']" />
-                                <span class="admin-nav-link__label">{{ $link['label'] }}</span>
-                                @if (! empty($link['count']))
-                                    <span class="admin-nav-count" title="Products needing restock">{{ $link['count'] }}</span>
-                                @endif
-                            </a>
-                        @else
-                            <span class="admin-nav-link is-disabled" title="{{ $link['label'] }} (coming soon)">
-                                <x-admin.icon :name="$link['icon']" />
-                                <span class="admin-nav-link__label">{{ $link['label'] }}</span>
-                                <span class="admin-soon">Soon</span>
-                            </span>
-                        @endif
-                    @endforeach
+                    <div class="admin-nav__group">
+                        <p class="admin-nav__label">{{ $group }}</p>
+                        @foreach ($links as $link)
+                            @if ($link['route'])
+                                <a href="{{ route($link['route']) }}" title="{{ $link['label'] }}"
+                                    class="admin-nav-link {{ request()->routeIs($link['active']) ? 'is-active' : '' }}"
+                                    @if (request()->routeIs($link['active'])) aria-current="page" @endif>
+                                    <span class="admin-nav-link__icon"><x-admin.icon :name="$link['icon']" :size="17" /></span>
+                                    <span class="admin-nav-link__label">{{ $link['label'] }}</span>
+                                    @if (! empty($link['count']))
+                                        <span class="admin-nav-count" title="Products needing restock">{{ $link['count'] }}</span>
+                                    @endif
+                                </a>
+                            @else
+                                <span class="admin-nav-link is-disabled" title="{{ $link['label'] }} (coming soon)">
+                                    <span class="admin-nav-link__icon"><x-admin.icon :name="$link['icon']" :size="17" /></span>
+                                    <span class="admin-nav-link__label">{{ $link['label'] }}</span>
+                                    <span class="admin-soon">Soon</span>
+                                </span>
+                            @endif
+                        @endforeach
+                    </div>
                 @endforeach
             </nav>
 
