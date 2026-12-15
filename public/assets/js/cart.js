@@ -161,6 +161,15 @@
       } catch (error) {
         announce('Your guest cart is still saved. ' + error.message, true);
       }
+      const checkout = document.querySelector('[data-checkout-page]');
+      if (checkout) {
+        // The checkout summary is rendered by the server, so reload it to include merged items.
+        if (merged) {
+          window.location.reload();
+          return;
+        }
+        checkout.querySelector('[data-checkout-empty]')?.removeAttribute('hidden');
+      }
       render((merged || await request(urls.cartContentsUrl)).cart);
     } else {
       const { items } = guestCart();
