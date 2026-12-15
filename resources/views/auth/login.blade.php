@@ -23,9 +23,7 @@
         <div class="alert alert-danger" role="alert">{{ $message }}</div>
     @enderror
 
-    <div class="alert alert-danger d-none" data-auth-general-error role="alert"></div>
-
-    <form method="POST" action="{{ route('login') }}" class="auth-form" data-auth-form="login">
+    <form method="POST" action="{{ route('login') }}" class="auth-form">
         @csrf
 
         <div class="form-floating mb-3">
@@ -39,7 +37,6 @@
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
-            <div class="invalid-feedback" data-field-error="email"></div>
         </div>
 
         <div class="form-floating mb-3 password-field">
@@ -53,7 +50,6 @@
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
-            <div class="invalid-feedback" data-field-error="password"></div>
         </div>
 
         <div class="d-flex align-items-center justify-content-between mb-4">

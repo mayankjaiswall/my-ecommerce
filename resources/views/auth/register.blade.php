@@ -13,9 +13,7 @@
         <h2 class="mb-0">Create Account</h2>
     </div>
 
-    <div class="alert alert-danger d-none" data-auth-general-error role="alert"></div>
-
-    <form method="POST" action="{{ route('register') }}" class="auth-form" data-auth-form="register">
+    <form method="POST" action="{{ route('register') }}" class="auth-form">
         @csrf
 
         <div class="form-floating mb-3">
@@ -29,7 +27,6 @@
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
-            <div class="invalid-feedback" data-field-error="name"></div>
         </div>
 
         <div class="form-floating mb-3">
@@ -43,7 +40,6 @@
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
-            <div class="invalid-feedback" data-field-error="email"></div>
         </div>
 
         <div class="form-floating mb-3 password-field">
@@ -57,7 +53,6 @@
                     <strong>{{ $message }}</strong>
                 </span>
             @enderror
-            <div class="invalid-feedback" data-field-error="password"></div>
         </div>
 
         <div class="form-floating mb-4 password-field">
@@ -65,7 +60,6 @@
                 required autocomplete="new-password" placeholder="Confirm password">
             <label for="password-confirm">{{ __('Confirm Password') }}</label>
             @include('auth.partials.password-toggle')
-            <div class="invalid-feedback" data-field-error="password_confirmation"></div>
         </div>
 
         <button type="submit" class="btn btn-dark w-100 text-uppercase fw-medium py-3">
