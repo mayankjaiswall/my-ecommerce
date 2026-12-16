@@ -42,6 +42,10 @@
             </dl>
             <p class="small text-secondary mt-3 mb-0">Shipping and taxes are excluded.</p>
             <p class="small text-secondary mb-0">Items in your cart are subject to stock availability.</p>
+            <a href="{{ route('checkout') }}" class="btn btn-dark w-100 text-uppercase fw-medium py-3 mt-3">Proceed to checkout</a>
+            @guest
+              <p class="small text-secondary text-center mt-2 mb-0">You will be asked to log in or create an account. Your cart is kept.</p>
+            @endguest
           </aside>
         </div>
       </div>
