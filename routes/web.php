@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
@@ -14,6 +16,7 @@ use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\SocialAuthController;
+use App\Http\Middleware\EnsureCustomer;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -42,8 +45,16 @@ Route::middleware('auth')->group(function () {
     Route::put('/account/avatar', [AccountController::class, 'updateAvatar'])->name('account.avatar.update');
     Route::delete('/account/avatar', [AccountController::class, 'destroyAvatar'])->name('account.avatar.destroy');
 
-    Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::middleware(EnsureCustomer::class)->group(function () {
+        Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
+        Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+        Route::post('/checkout/coupon', [CheckoutController::class, 'coupon'])->name('checkout.coupon');
+        Route::get('/checkout/confirmation/{orderNumber}', [CheckoutController::class, 'confirmation'])
+            ->where('orderNumber', '[0-9A-Za-z]{26}')->name('checkout.confirmation');
+
+        Route::resource('account/addresses', AddressController::class)
+            ->only(['index', 'store', 'edit', 'update', 'destroy'])->where(['address' => '[0-9]+']);
+    });
 
     Route::get('/cart/contents', [CartController::class, 'show'])->name('cart.contents');
     Route::post('/cart/items', [CartController::class, 'store'])->name('cart.items.store');
@@ -62,6 +73,10 @@ Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.
 Route::middleware('admin')->group(function () {
     Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
     Route::get('/admin-dashboard', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('coupons', AdminCouponController::class)->only(['index', 'create', 'store', 'edit', 'update']);
+    });
 
     //Admin Profile
     Route::get('/admin/profile', [AdminProfileController::class, 'edit'])->name('admin.profile.edit');

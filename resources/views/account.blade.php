@@ -30,7 +30,7 @@
               </li>
               <li><a href="{{ route('wishlist') }}" class="menu-link">Wishlist</a></li>
               <li>
-                <a href="#account-addresses" class="menu-link" data-account-tab="addresses">
+                <a href="{{ route('addresses.index') }}" class="menu-link">
                   Addresses
                 </a>
               </li>
@@ -142,16 +142,7 @@
               <div id="account-orders" class="account-panel" data-account-panel="orders" hidden>
                 <h5 class="text-uppercase fw-medium mb-3">My Orders</h5>
                 <div class="account-empty-state">
-                  <h6 class="text-uppercase fw-medium mb-2">No orders yet</h6>
-                  <p class="text-secondary mb-0">Your recent orders will appear here after checkout.</p>
-                </div>
-              </div>
-
-              <div id="account-addresses" class="account-panel" data-account-panel="addresses" hidden>
-                <h5 class="text-uppercase fw-medium mb-3">Addresses</h5>
-                <div class="account-empty-state">
-                  <h6 class="text-uppercase fw-medium mb-2">No saved addresses</h6>
-                  <p class="text-secondary mb-0">Billing and shipping addresses will show here when they are added.</p>
+                  <p class="text-secondary mb-0">Your order confirmation page shows the details of the order you placed.</p>
                 </div>
               </div>
 

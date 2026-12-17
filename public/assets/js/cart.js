@@ -5,6 +5,7 @@
   const urls = document.body.dataset;
   const signedIn = urls.cartSession === 'signed-in';
   const page = document.querySelector('[data-cart-page]');
+  const checkout = document.querySelector('[data-checkout-page]');
   const feedback = document.querySelector('[data-cart-feedback]');
   const csrf = document.querySelector('meta[name="csrf-token"]').content;
   let pending = Promise.resolve();
@@ -121,7 +122,8 @@
       const notices = {
         limited: 'Only ' + item.available_quantity + ' available. Reduce the quantity to continue.',
         out_of_stock: 'Out of stock.',
-        unavailable: 'This product is unavailable and excluded from the estimate.'
+        unavailable: 'This product is unavailable and excluded from the estimate.',
+        invalid_quantity: 'Update the item quantity to continue.'
       };
       status.textContent = notices[item.status] || '';
       status.hidden = !status.textContent;
@@ -155,22 +157,43 @@
 
   async function refresh() {
     if (signedIn) {
+      const merging = guestCart().items.length > 0;
+      const loading = checkout?.querySelector('[data-checkout-loading]');
+      const empty = checkout?.querySelector('[data-checkout-empty]');
+      const syncError = checkout?.querySelector('[data-checkout-sync-error]');
+      if (merging && checkout) {
+        checkout.dataset.syncing = 'true';
+        loading.hidden = false;
+        syncError.hidden = true;
+        if (empty) empty.hidden = true;
+      }
+
       let merged;
       try {
         merged = await syncGuestCart();
       } catch (error) {
         announce('Your guest cart is still saved. ' + error.message, true);
+        if (checkout) {
+          loading.hidden = true;
+          syncError.hidden = false;
+        }
       }
-      const checkout = document.querySelector('[data-checkout-page]');
+
+      const cart = (merged || await request(urls.cartContentsUrl)).cart;
       if (checkout) {
-        // The checkout summary is rendered by the server, so reload it to include merged items.
-        if (merged) {
+        const lines = cart.items.map(item => [item.id, item.quantity, item.unit_price, item.status]);
+        if (merged || checkout.dataset.checkoutCart !== JSON.stringify(lines)) {
           window.location.reload();
           return;
         }
-        checkout.querySelector('[data-checkout-empty]')?.removeAttribute('hidden');
+        if (!merging) {
+          delete checkout.dataset.syncing;
+          syncError.hidden = true;
+          loading.hidden = true;
+          if (empty) empty.hidden = false;
+        }
       }
-      render((merged || await request(urls.cartContentsUrl)).cart);
+      render(cart);
     } else {
       const { items } = guestCart();
       if (page) {

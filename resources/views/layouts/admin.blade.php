@@ -44,6 +44,7 @@
             ],
             'Sales' => [
                 ['label' => 'Orders', 'icon' => 'bag', 'route' => null],
+                ['label' => 'Coupons', 'icon' => 'tag', 'route' => 'admin.coupons.index', 'active' => 'admin.coupons.*'],
             ],
             'People' => [
                 ['label' => 'Users', 'icon' => 'users', 'route' => 'admin.users.index', 'active' => 'admin.users.*'],
