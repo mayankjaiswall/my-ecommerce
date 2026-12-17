@@ -17,6 +17,17 @@ class CartService
         return $this->snapshot($user->cart()->first());
     }
 
+    // Called inside checkout's transaction with the cart owner's row already locked.
+    public function forOrder(?Cart $cart): array
+    {
+        $lines = $cart ? $cart->items()->orderBy('id')->lockForUpdate()->get()->keyBy('product_id') : collect();
+        $products = Product::query()->whereKey($lines->keys()->all())->orderBy('id')->lockForUpdate()
+            ->with(['category' => fn ($query) => $query->orderBy('id')->sharedLock(), 'images'])
+            ->get()->filter(fn (Product $product) => $product->isVisibleInStorefront())->keyBy('id');
+
+        return $this->summarize($lines, $products);
+    }
+
     public function quote(array $items, ?int $validateProductId): array
     {
         $lines = collect($items)->keyBy('product_id');
@@ -167,6 +178,7 @@ class CartService
                 $product === null => 'unavailable',
                 $available === 0 => 'out_of_stock',
                 $quantity > $available => 'limited',
+                $quantity < 1 => 'invalid_quantity',
                 default => 'available',
             };
             $count += $quantity;

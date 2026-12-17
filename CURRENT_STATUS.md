@@ -2,7 +2,15 @@
 
 Updated **10 December 2026**. The storefront changes described below are based on branch `main` at commit `3b82e3a` (`Add reusable admin table filters`).
 
-The project is a Laravel application with a public fashion storefront, an admin console, and a JSON API. Customers can browse real products, filter and search the catalog, view product galleries, and manage a cart. Guest carts are stored in the browser. Signed-in customers have a database cart that receives guest items after sign-in or registration. Checkout and orders are a separate phase.
+The project is a Laravel application with a public fashion storefront, an admin console, and a JSON API. Customers can browse real products, filter and search the catalog, view product galleries, manage a cart, and place Cash on Delivery orders. Guest carts are stored in the browser. Signed-in customers have a database cart that receives guest items after sign-in or registration.
+
+## Module 4 checkout update · 17 December 2026
+
+- Customers return to `/checkout` after signing in. Checkout uses current prices and stock, supports saved shipping and billing addresses, and shows a USD order summary. Customers manage addresses under `/account/addresses`. Checkout displays legacy delivery details so customers can carry them forward into a structured address.
+- Admins create, edit, and disable percentage or fixed coupons at `/admin/coupons`. Checkout validates the coupon dates, minimum subtotal, discount cap, and total and per-customer redemption limits.
+- `CHECKOUT_SHIPPING_CHARGE` defaults to `5.00`. `CHECKOUT_FREE_SHIPPING_SUBTOTAL` defaults to `100.00` and qualifies orders at or above the threshold before discounts. Leave the threshold empty to charge shipping on every order.
+- Order placement saves product and address snapshots, records coupon redemption, deducts stock, and clears the cart in one transaction. Each order starts with payment pending. The confirmation page is accessible to its owner.
+- Run `php artisan migrate` to apply the address, coupon, and order migrations. No checkout seed data is required.
 
 ## Technology
 
@@ -114,7 +122,7 @@ Use PHP 8.2 or later with the MySQL PDO extension, Composer, Node.js with npm, a
 
 ## Open work and known gaps
 
-- Checkout, shipping and tax calculations, payments, order storage, and customer order history are pending.
+- Online payments, tax calculations, and customer order history are pending.
 - Decide whether the public category list should use the same active-only rule as category detail. Connect the contact form to delivery or storage if it is intended to receive messages.
 
 ## Verification for this snapshot

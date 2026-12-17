@@ -77,6 +77,10 @@ class CartController extends Controller
             ? 'Guest cart merged. Some quantities were adjusted or items skipped due to availability.'
             : 'Your guest cart has been merged.';
 
+        if ($result['adjusted']) {
+            $request->session()->flash('cart_merge_notice', $message);
+        }
+
         return $this->response($result['cart'], $message);
     }
 
