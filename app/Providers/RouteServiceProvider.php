@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\UseStorefrontAuthentication;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -24,6 +26,9 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Select the storefront guard before Laravel runs its auth middleware.
+        app(Kernel::class)->prependToMiddlewarePriority(UseStorefrontAuthentication::class);
+
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
@@ -32,6 +37,9 @@ class RouteServiceProvider extends ServiceProvider
             Route::middleware('api')
                 ->prefix('api')
                 ->group(base_path('routes/api.php'));
+
+            Route::middleware(['web', UseStorefrontAuthentication::class])
+                ->group(base_path('routes/frontend.php'));
 
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
