@@ -23,7 +23,12 @@
         <div class="alert alert-danger" role="alert">{{ $message }}</div>
     @enderror
 
-    <form method="POST" action="{{ route('login') }}" class="auth-form">
+    @if (config('firebase.enabled'))
+        <div class="alert alert-danger" role="status" data-firebase-notice hidden></div>
+        <noscript><p class="text-danger">Enable JavaScript to sign in.</p></noscript>
+    @endif
+
+    <form method="POST" action="{{ route('login') }}" class="auth-form" @if (config('firebase.enabled')) data-firebase-action="login" @endif>
         @csrf
 
         <div class="form-floating mb-3">
@@ -53,12 +58,14 @@
         </div>
 
         <div class="d-flex align-items-center justify-content-between mb-4">
+            @unless(config('firebase.enabled'))
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
                 <label class="form-check-label" for="remember">
                     {{ __('Remember me') }}
                 </label>
             </div>
+            @endunless
 
             @if (Route::has('password.request'))
                 <a class="btn-link default-underline fw-medium" href="{{ route('password.request') }}">
@@ -67,10 +74,11 @@
             @endif
         </div>
 
-        <button type="submit" class="btn btn-dark w-100 text-uppercase fw-medium py-3">
+        <button type="submit" class="btn btn-dark w-100 text-uppercase fw-medium py-3" @disabled(config('firebase.enabled'))>
             {{ __('Sign In') }}
         </button>
 
+        @if (! config('firebase.enabled') || config('firebase.google') || config('firebase.facebook'))
         <div class="d-flex align-items-center gap-3 my-4" aria-hidden="true">
             <span class="flex-grow-1 border-top"></span>
             <span class="small text-secondary text-uppercase">{{ __('Or continue with') }}</span>
@@ -78,6 +86,18 @@
         </div>
 
         <div class="row g-2">
+            @if (config('firebase.enabled'))
+                @if (config('firebase.google'))
+                    <div class="col">
+                        <button type="button" data-firebase-provider="google" class="btn btn-outline-dark w-100 py-2" disabled>Google</button>
+                    </div>
+                @endif
+                @if (config('firebase.facebook'))
+                    <div class="col">
+                        <button type="button" data-firebase-provider="facebook" class="btn btn-outline-dark w-100 py-2" disabled>Facebook</button>
+                    </div>
+                @endif
+            @else
             <div class="col-6">
                 <a href="{{ route('social.redirect', 'google') }}" class="btn btn-outline-dark w-100 py-2 d-flex align-items-center justify-content-center gap-2">
                     <span class="fw-bold" aria-hidden="true">G</span>
@@ -90,7 +110,9 @@
                     <span>{{ __('Facebook') }}</span>
                 </a>
             </div>
+            @endif
         </div>
+        @endif
 
         @if (Route::has('register'))
             <p class="text-center text-secondary mt-4 mb-0">

@@ -40,9 +40,9 @@
                 </a>
               </li>
               <li>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" @if (config('firebase.enabled')) data-firebase-action="sign-out" @endif>
                   @csrf
-                  <button type="submit" class="menu-link account-sidebar__logout border-0 bg-transparent text-uppercase fw-medium">
+                  <button type="submit" class="menu-link account-sidebar__logout border-0 bg-transparent text-uppercase fw-medium" @disabled(config('firebase.enabled'))>
                     Logout
                   </button>
                 </form>
