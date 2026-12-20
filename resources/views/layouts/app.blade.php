@@ -364,9 +364,9 @@
             </span>
           </a>
           @auth
-            <form method="POST" action="{{ route('logout') }}" class="container mb-2">
+            <form method="POST" action="{{ route('logout') }}" class="container mb-2" @if (config('firebase.enabled')) data-firebase-action="sign-out" @endif>
               @csrf
-              <button type="submit" class="btn-link default-underline fw-medium text-uppercase p-0">Logout</button>
+              <button type="submit" class="btn-link default-underline fw-medium text-uppercase p-0" @disabled(config('firebase.enabled'))>Logout</button>
             </form>
           @endauth
           <ul class="container social-links list-unstyled d-flex flex-wrap mb-0">
@@ -495,9 +495,9 @@
                   </li>
                   <li><a class="dropdown-item" href="{{ route('account') }}">My Account</a></li>
                   <li>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" @if (config('firebase.enabled')) data-firebase-action="sign-out" @endif>
                       @csrf
-                      <button type="submit" class="dropdown-item">Logout</button>
+                      <button type="submit" class="dropdown-item" @disabled(config('firebase.enabled'))>Logout</button>
                     </form>
                   </li>
                 </ul>
@@ -568,15 +568,19 @@
             {{ auth()->check() ? Auth::user()->name : 'Login / Register' }}
           </a>
           @auth
-            <form method="POST" action="{{ route('logout') }}" class="mt-2">
+            <form method="POST" action="{{ route('logout') }}" class="mt-2" @if (config('firebase.enabled')) data-firebase-action="sign-out" @endif>
               @csrf
-              <button type="submit" class="btn-link default-underline fw-medium text-uppercase p-0">Logout</button>
+              <button type="submit" class="btn-link default-underline fw-medium text-uppercase p-0" @disabled(config('firebase.enabled'))>Logout</button>
             </form>
           @endauth
         </div>
       </div>
     </div>
     @yield('content')
+    @if (config('firebase.enabled'))
+      <div class="alert alert-danger container mt-3" role="status" data-firebase-notice hidden></div>
+    @endif
+
     @if (session('cart_status') || $errors->has('quantity'))
       <div class="container mt-3">
         <div class="alert {{ $errors->has('quantity') ? 'alert-danger' : 'alert-success' }}" role="status">
@@ -751,6 +755,7 @@
     <script src="{{ asset('assets/js/theme.js')}}"></script>
     <script src="{{ asset('assets/js/wishlist.js') }}"></script>
     <script src="{{ asset('assets/js/cart.js') }}"></script>
+    @include('auth.partials.firebase-browser')
     @stack('storefront-scripts')
   </body>
 </html>

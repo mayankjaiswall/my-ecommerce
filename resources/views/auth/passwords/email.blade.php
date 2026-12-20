@@ -20,7 +20,12 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('password.email') }}" class="auth-form">
+    @if (config('firebase.enabled'))
+        <div class="alert alert-danger" role="status" data-firebase-notice hidden></div>
+        <noscript><p class="text-danger">Enable JavaScript to request a password reset.</p></noscript>
+    @endif
+
+    <form method="POST" action="{{ route('password.email') }}" class="auth-form" @if (config('firebase.enabled')) data-firebase-action="reset" @endif>
         @csrf
 
         <div class="form-floating mb-4">
@@ -36,7 +41,7 @@
             @enderror
         </div>
 
-        <button type="submit" class="btn btn-dark w-100 text-uppercase fw-medium py-3">
+        <button type="submit" class="btn btn-dark w-100 text-uppercase fw-medium py-3" @disabled(config('firebase.enabled'))>
             {{ __('Send Password Reset Link') }}
         </button>
 

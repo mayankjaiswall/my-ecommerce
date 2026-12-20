@@ -13,12 +13,17 @@
         <h2 class="mb-0">Create Account</h2>
     </div>
 
-    <form method="POST" action="{{ route('register') }}" class="auth-form">
+    @if (config('firebase.enabled'))
+        <div class="alert alert-danger" role="status" data-firebase-notice hidden></div>
+        <noscript><p class="text-danger">Enable JavaScript to create an account.</p></noscript>
+    @endif
+
+    <form method="POST" action="{{ route('register') }}" class="auth-form" @if (config('firebase.enabled')) data-firebase-action="register" @endif>
         @csrf
 
         <div class="form-floating mb-3">
             <input id="name" type="text" class="form-control @error('name') is-invalid @enderror"
-                name="name" value="{{ old('name') }}" required autocomplete="name" autofocus
+                name="name" value="{{ old('name') }}" required maxlength="255" autocomplete="name" autofocus
                 placeholder="Your name">
             <label for="name">{{ __('Full Name') }}</label>
 
@@ -44,7 +49,7 @@
 
         <div class="form-floating mb-3 password-field">
             <input id="password" type="password" class="form-control @error('password') is-invalid @enderror"
-                name="password" required autocomplete="new-password" placeholder="Password">
+                name="password" required minlength="8" autocomplete="new-password" placeholder="Password">
             <label for="password">{{ __('Password') }}</label>
             @include('auth.partials.password-toggle')
 
@@ -62,7 +67,7 @@
             @include('auth.partials.password-toggle')
         </div>
 
-        <button type="submit" class="btn btn-dark w-100 text-uppercase fw-medium py-3">
+        <button type="submit" class="btn btn-dark w-100 text-uppercase fw-medium py-3" @disabled(config('firebase.enabled'))>
             {{ __('Create Account') }}
         </button>
 
