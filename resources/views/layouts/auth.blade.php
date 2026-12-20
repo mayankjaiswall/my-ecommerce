@@ -82,6 +82,7 @@
     </div>
   </main>
 
+  @include('auth.partials.firebase-browser')
   <script src="{{ asset('assets/js/plugins/jquery.min.js') }}"></script>
   <script src="{{ asset('assets/js/plugins/bootstrap.bundle.min.js') }}"></script>
 </body>
