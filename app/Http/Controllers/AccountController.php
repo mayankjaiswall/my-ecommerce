@@ -10,8 +10,16 @@ class AccountController extends Controller
 {
     public function index(Request $request)
     {
+        $user = $request->user();
+
+        $addresses = $user->addresses()->orderByDesc('is_default_shipping')->orderBy('id')->get();
+
         return view('account', [
-            'user' => $request->user(),
+            'user' => $user,
+            'orders' => $user->orders()->with('items')->latest()->limit(20)->get(),
+            'ordersCount' => $user->orders()->count(),
+            'addressesCount' => $addresses->count(),
+            'defaultAddress' => $addresses->first(),
         ]);
     }
 
