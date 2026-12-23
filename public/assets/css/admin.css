@@ -534,6 +534,7 @@ html.admin-theme-dark .admin-stat-card__icon { color: #b9b5ff; }
 /* ---------------- Panels & charts ---------------- */
 
 .admin-panels-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+.admin-panels-grid--single { grid-template-columns: minmax(0, 1fr); }
 
 .admin-panel,
 .admin-table-wrap {
@@ -1288,6 +1289,24 @@ html.admin-theme-dark .admin-badge--admin { color: #b9b5ff; }
 
 .admin-body .admin-btn { text-decoration: none; font-weight: 600; font-size: 13px; padding: 10px 18px; white-space: nowrap; }
 .admin-body .admin-btn--sm { padding: 8px 14px; font-size: 12.5px; }
+
+/* Prominent call-to-action button (page header) */
+.admin-body .admin-btn--cta {
+  padding: 12px 22px;
+  font-size: 13.5px;
+  font-weight: 600;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--admin-primary) 0%, var(--admin-primary-dark) 100%);
+  box-shadow: 0 6px 16px -6px var(--admin-primary), 0 1px 2px rgba(15, 23, 42, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.admin-body .admin-btn--cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 22px -8px var(--admin-primary), 0 2px 4px rgba(15, 23, 42, 0.14);
+}
+.admin-body .admin-btn--cta:active { transform: translateY(0); box-shadow: 0 3px 8px -4px var(--admin-primary); }
+.admin-body .admin-btn--cta:focus-visible { outline: 3px solid var(--admin-primary-light); outline-offset: 2px; }
 .admin-body a.admin-btn--primary { color: var(--admin-primary-contrast); }
 .admin-body a.admin-btn--outline { color: var(--admin-text); }
 .admin-body .admin-btn--outline { background: var(--admin-surface); border-color: var(--admin-input-border); }

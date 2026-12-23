@@ -4,10 +4,7 @@
 @section('page-subtitle', 'Welcome back, ' . explode(' ', auth()->user()->name)[0] . '. Here is how your store looks today.')
 
 @section('page-actions')
-    <a href="{{ route('admin.categories.create') }}" class="admin-btn admin-btn--outline">
-        <x-admin.icon name="folder" :size="16" /> New category
-    </a>
-    <a href="{{ route('admin.products.create') }}" class="admin-btn admin-btn--primary">
+    <a href="{{ route('admin.products.create') }}" class="admin-btn admin-btn--primary admin-btn--cta">
         <x-admin.icon name="plus" :size="16" /> Add product
     </a>
 @endsection
@@ -114,63 +111,7 @@
         </section>
     </div>
 
-    <div class="admin-panels-grid">
-        <section class="admin-panel admin-panel--flush">
-            <div class="admin-panel__header">
-                <div>
-                    <h2 class="admin-panel__title">Restock queue</h2>
-                    <p class="admin-panel__subtitle">Lowest stock first</p>
-                </div>
-                <a href="{{ route('admin.products.index', ['stock' => 'attention']) }}" class="admin-panel__link">View all <x-admin.icon name="arrow-right" :size="14" /></a>
-            </div>
-
-            @if ($restockProducts->isEmpty())
-                <div class="admin-empty">
-                    <span class="admin-empty__icon"><x-admin.icon name="check" :size="20" /></span>
-                    <p class="admin-empty__title">Nothing to restock</p>
-                    <p>Products at or below their low stock threshold will show up here.</p>
-                </div>
-            @else
-                <div class="admin-table-scroll">
-                    <table class="admin-table">
-                        <thead>
-                            <tr><th>Product</th><th>Stock</th><th>Status</th><th><span class="admin-sr-only">Actions</span></th></tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($restockProducts as $product)
-                                <tr>
-                                    <td>
-                                        <div class="admin-table-product">
-                                            <span class="admin-avatar admin-avatar--square">
-                                                @if ($product->image_url)
-                                                    <img src="{{ $product->image_url }}" alt="">
-                                                @else
-                                                    {{ strtoupper(substr($product->name, 0, 1)) }}
-                                                @endif
-                                            </span>
-                                            <div>
-                                                <div class="admin-table-product__name">{{ $product->name }}</div>
-                                                <div class="admin-table-product__sku">{{ $product->sku }}</div>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="admin-num">{{ $product->stock_quantity }} / {{ $product->low_stock_threshold }} min</td>
-                                    <td>
-                                        @if ($product->stock_status === 'out_of_stock')
-                                            <span class="admin-badge admin-badge--danger">Out of stock</span>
-                                        @else
-                                            <span class="admin-badge admin-badge--warning">Low stock</span>
-                                        @endif
-                                    </td>
-                                    <td><a href="{{ route('admin.products.edit', $product) }}" class="admin-btn admin-btn--outline admin-btn--sm">Restock</a></td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @endif
-        </section>
-
+    <div class="admin-panels-grid admin-panels-grid--single">
         <section class="admin-panel">
             <div class="admin-panel__header">
                 <div>
