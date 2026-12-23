@@ -113,13 +113,6 @@
                     <x-admin.icon name="menu" />
                 </button>
 
-                <form method="GET" action="{{ route('admin.products.index') }}" class="admin-search" role="search">
-                    <x-admin.icon name="search" :size="16" />
-                    <input type="search" name="q" id="adminSearchInput" value="{{ request()->routeIs('admin.products.index') ? request('q') : '' }}"
-                        placeholder="Search products or SKU…" aria-label="Search products" autocomplete="off">
-                    <kbd>/</kbd>
-                </form>
-
                 <div class="admin-topbar__right">
                     <a href="{{ route('home') }}" target="_blank" rel="noopener" class="admin-icon-btn admin-topbar__store" title="View store" aria-label="View store">
                         <x-admin.icon name="external" />
@@ -281,12 +274,6 @@
             document.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') {
                     dropdowns.forEach(function (dropdown) { dropdown.open = false; });
-                }
-
-                // "/" jumps to the product search
-                if (event.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) {
-                    event.preventDefault();
-                    document.getElementById('adminSearchInput').focus();
                 }
             });
 

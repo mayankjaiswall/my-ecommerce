@@ -47,11 +47,6 @@ class DashboardController extends Controller
                 ->take(6)
                 ->get(),
 
-            'restockProducts' => Product::with('category')
-                ->needsRestock()
-                ->orderBy('stock_quantity')
-                ->take(6)
-                ->get(),
             'recentProducts' => Product::with('category')->latest()->take(5)->get(),
             'recentUsers' => User::with('role')->latest()->take(5)->get(),
 
