@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\SocialAuthController;
 use App\Http\Controllers\Api\TagController;
 use App\Http\Controllers\CartController;
@@ -23,6 +24,10 @@ Route::post('/auth/social/{provider}', [SocialAuthController::class, 'login'])
 //Categories API Routes
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{slug}', [CategoryController::class, 'show']);
+
+//Products API Routes
+Route::get('/products', [ProductController::class, 'index']);
+Route::get('/products/{slug}', [ProductController::class, 'show']);
 
 //Tags API Routes
 Route::get('/tags', [TagController::class, 'index']);
