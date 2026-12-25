@@ -75,3 +75,28 @@ Google and Facebook sign-in are available on the web login page. Create OAuth ap
 Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`, and `FACEBOOK_REDIRECT_URI` in `.env`, then run `php artisan migrate` to create the social account mapping table.
 
 Native clients can exchange a provider SDK access token with `POST /api/auth/social/{provider}` using `{"access_token":"..."}`. Supported providers are `google` and `facebook`; a successful response contains the Sanctum bearer token. Accounts are matched by provider identity. An email already used by a password account is not automatically linked.
+
+
+## Customer API
+
+All endpoints are under `/api`. Send `Accept: application/json`; authenticated routes need `Authorization: Bearer <token>` from `/api/login`, `/api/register` or social login. Validation errors are `422` with an `errors` map.
+
+| Method & path | Auth | Purpose |
+| --- | --- | --- |
+| `POST /register`, `/login`, `/auth/social/{provider}` | – | Sign up / sign in, returns a bearer token |
+| `POST /password/forgot`, `/password/reset` | – | Emailed reset link; reset revokes all tokens |
+| `POST /contact` | – | Contact form |
+| `GET /categories`, `/categories/{slug}`, `/products`, `/products/{slug}`, `/tags`, `/tags/{slug}` | – | Catalog |
+| `POST /cart/guest/quote` | – | Price and stock-check a device-held cart: `{items:[{product_id,quantity}]}` |
+| `GET /user`, `POST /logout` | ✓ | Current user (includes `avatar_url`), sign out |
+| `GET /account` | ✓ | Dashboard: user, counts, default address, 5 latest orders |
+| `POST /account/avatar` (multipart `avatar`), `DELETE /account/avatar` | ✓ | Profile photo |
+| `GET /cart`, `POST /cart/items`, `PUT /cart/items/{id}`, `DELETE /cart/items/{id}`, `DELETE /cart` | ✓ | Saved cart |
+| `POST /cart/guest/merge` | ✓ | Merge a device cart after sign-in: `{token (uuid), items}` |
+| `GET/POST /addresses`, `GET/PUT/DELETE /addresses/{id}` | ✓ customer | Address book (`is_default_shipping` / `is_default_billing` supported) |
+| `GET /checkout?coupon_code=` | ✓ customer | Cart, addresses, priced `quote` (with `fingerprint`), shipping rules |
+| `POST /checkout/coupon` | ✓ customer | Validate `{coupon_code}`, returns the discounted quote |
+| `POST /orders` | ✓ customer | Place a cash-on-delivery order |
+| `GET /orders`, `GET /orders/{orderNumber}` | ✓ customer | Order history (`per_page`, `page`) and detail |
+
+Placing an order: call `GET /checkout` (add `coupon_code` if used), then `POST /orders` with `shipping_address_id`, `billing_address_id` (omit when `same_as_shipping` is true), `same_as_shipping`, `notes`, `coupon_code`, `quote` (the fingerprint from the last quote) and a client-generated `submission_token` (uuid). If prices, stock or the coupon changed since the quote, the order is rejected with `422` on `cart` and the client should re-fetch the quote. Repeating a `submission_token` returns the original order with `200` instead of creating a duplicate.
